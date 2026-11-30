@@ -6,7 +6,7 @@ An api: data, for programs, like the script of a single page application. Each r
 use api
 ```
 
-It uses `core`, `flag`, `server` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `core`, `flag`, `server`.
 
 ```
 use api

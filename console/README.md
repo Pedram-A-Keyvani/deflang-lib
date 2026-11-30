@@ -6,9 +6,9 @@ Talking with the person who runs the program: printing, asking, waiting. `give` 
 use console
 ```
 
-It uses `flag`, `checks` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `flag`, `checks`.
 
-`core` uses it, right after `checks`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `checks`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

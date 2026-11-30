@@ -1,8 +1,7 @@
 # modifier
 
-Modifiers: words in front of a line that change where something is seen. `shared` and
-`internal` are written with `define` hooks, not reserved `set` words, so they act only on
-the line they are written in front of.
+Modifiers go before a line and control where a name is visible. `shared` and `internal`
+use `define` hooks, so each acts only when written before the line it modifies.
 
 | File | Use | Gives |
 |---|---|---|

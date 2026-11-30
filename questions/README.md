@@ -6,9 +6,9 @@ Questions: A0 ?, is not ?, A0 that A1.
 use questions
 ```
 
-It uses `flag` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `flag`.
 
-`core` uses it, right after `loops`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `loops`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

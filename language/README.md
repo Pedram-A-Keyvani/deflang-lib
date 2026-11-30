@@ -1,6 +1,7 @@
 # language
 
-Languages for definition bodies, one file each:
+Choose a language to write a definition's body. Each language is declared in its own
+file:
 
 | File | Use | Gives |
 |---|---|---|

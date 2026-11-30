@@ -6,7 +6,7 @@ A website: pages, for people. Each address shows a page; assets (css, images, an
 use website
 ```
 
-It uses `core`, `flag`, `files`, `server` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `core`, `flag`, `files`, `server`.
 
 ```
 use website

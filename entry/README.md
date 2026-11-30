@@ -1,20 +1,17 @@
 # entry
 
-The words an entry's `does in def` is written with: commands with no subject, acting on what the entry acts on (a flag on its definition, a modifier on the definition or the name after it, a language on the definition it runs, a statement on the file of its line). Their Python is here, so the entries can be def. The flags, statements and modifiers use it.
+Commands used inside an entry's `does in def` body. They have no subject: they act on
+the entry's target. For example, a flag acts on its definition, while a statement acts
+on its line's file. These words let flags, statements and modifiers be written in def.
 
 ```
 use entry
 ```
 
-It uses `language`, `flag` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `language`, `flag`.
 
 [ENTRIES.md](../ENTRIES.md) explains these words one by one, with an example of each
 kind of entry.
-
-The words a `does in def` is written with: commands with no subject, acting on what the
-entry acts on (a flag on its definition, a modifier on the definition or the name after
-it, a language on the definition it runs, a statement on the file of its line). Their
-Python is here, so the entries can be def.
 
 | Word | For | Does |
 |---|---|---|

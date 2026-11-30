@@ -18,7 +18,9 @@ The interpreter knows only `python` and `use`; these declare the rest. The flags
 
 ## Everyday words
 
-`core` is a bundle: `use core` uses these libraries, in an order that matters (a library used earlier binds looser). A program may use only the ones it needs, in core's order.
+`use core` loads the everyday libraries in order. Earlier definitions wrap later ones,
+so a program that loads libraries individually should keep the order shown in
+[core](core/README.md).
 
 | Library | Gives |
 |---|---|
@@ -69,27 +71,27 @@ Each layer is a library: the network (`http`), which address answers what (`serv
 **Writing your own:** [ENTRIES.md](ENTRIES.md) says what each word of a language, a
 flag, a modifier and a statement means, with an example of each.
 
-## Installing
+## Install a library
 
-In a program's folder:
+Run these commands from your program folder. The first installs `core` locally;
+the second installs `website` globally:
 
 ```console
-$ def-lang install https://github.com/Pedram-A-Keyvani/deflang-lib.git#core
-$ def-lang install https://github.com/Pedram-A-Keyvani/deflang-lib.git#website --global
+def-lang install https://github.com/Pedram-A-Keyvani/deflang-lib.git#core
+def-lang install https://github.com/Pedram-A-Keyvani/deflang-lib.git#website --global
 ```
 
-- The first copies `core` into the program's `libraries/`, with the libraries it uses.
-- `--global` keeps the copies in the global folder instead, shared by every program.
-- A library's `libraries.toml` lists the libraries it uses: they are installed with it.
-  Installing `website` installs `server`, `http`, `core`, `files`, ... too.
-- A program then uses a library by its name, or one of its files: `use core`,
-  `use language/html`, `use website`.
+- Local installs are copied to `libraries/` in the program. Global installs are
+  shared by programs and stored in `~/.def-lang/libraries` by default.
+- Dependencies listed in a library's `libraries.toml` are installed automatically.
+- In a `.def` file, load a library with `use core`, `use language/html` or
+  `use website`.
 
-## A library
+## Library structure
 
-A folder with a `library.toml` (`name`, and `version`) and its `.def` files: `use
-NAME/FILE` runs one of them, and `use NAME` runs `main.def`, when there is one. A
-`libraries.toml` lists the libraries it uses; a relative `from` is a folder of this
+A library is a folder with a `library.toml` (`name` and `version`) and `.def` files.
+`use NAME` loads `main.def`; `use NAME/FILE` loads a specific file. Its optional
+`libraries.toml` lists dependencies. Relative paths point to folders in the same
 repository:
 
 ```toml

@@ -6,9 +6,9 @@ Checks of a list's items: every one of them (`each of them is`), or one of them 
 use checks
 ```
 
-It uses `flag`, `statement` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `flag`, `statement`.
 
-`core` uses it, right after `values`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `values`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

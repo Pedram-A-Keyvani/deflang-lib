@@ -1,6 +1,7 @@
 # program
 
-The program's own `.def` files: the ones saved since they were read, read again. Every so often, with time's `every 5 seconds : read the changed files again`.
+Reload the program's `.def` files after they change. Use time's
+`every 5 seconds : read the changed files again` to check for edits periodically.
 
 ```
 use program

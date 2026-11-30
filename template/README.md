@@ -6,7 +6,7 @@ HTML templates: a file with `{{ def-lang }}` in it, each filled in with its valu
 use template
 ```
 
-It uses `core`, `files` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `core`, `files`.
 
 | Words | Does | Example |
 |---|---|---|

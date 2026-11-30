@@ -6,9 +6,9 @@ Comparison: >, >=, <, <=, =, contains, is between, and their words.
 use comparison
 ```
 
-It uses `language`, `values` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `language`, `values`.
 
-`core` uses it, right after `logic`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `logic`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

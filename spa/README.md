@@ -6,7 +6,7 @@ The browser side of a single page application: views in templates, links that sw
 use spa
 ```
 
-It uses `language` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `language`.
 
 | Words | Does | Example |
 |---|---|---|

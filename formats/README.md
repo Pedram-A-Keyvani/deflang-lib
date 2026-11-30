@@ -6,7 +6,7 @@ Values written for others to read: as HTML (escaped, so a browser shows it as te
 use formats
 ```
 
-`core` uses it, right after `lists`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `lists`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

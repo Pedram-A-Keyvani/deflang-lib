@@ -6,7 +6,7 @@ The server: which address answers what, and on which port. What answers is up to
 use server
 ```
 
-It uses `core`, `flag`, `formats`, `http` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `core`, `flag`, `formats`, `http`.
 
 ```
 use server

@@ -1,12 +1,15 @@
 # core
 
-A bundle of the everyday words: `use core` uses the libraries below, in this order. Each is a library of its own, with its own README; a program may use only the ones it needs.
+`use core` loads the libraries below in order. Each has its own README; a program can
+load only the libraries it needs.
 
 ```
 use core
 ```
 
-The order matters: a definition made earlier wraps the ones made later, so `x is 2 + 3 > 4` is `x is ((2 + 3) > 4)`. That is why the libraries go from the loosest words (loops, questions, `is`) to the tightest (math, text, lists).
+Order matters: earlier definitions wrap later ones. For example,
+`x is 2 + 3 > 4` reads as `x is ((2 + 3) > 4)`. The bundle loads broad phrases first
+and tighter operators later.
 
 First come the entries: the `def` language, `entry` (the words entries are written with), the flags, the statements and the modifiers. Then:
 

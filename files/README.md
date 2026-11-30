@@ -6,7 +6,7 @@ Files and folders of the program, and lines that run when a file is saved. A rel
 use files
 ```
 
-It uses `flag`, `time` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `flag`, `time`.
 
 | Words | Does | Example |
 |---|---|---|

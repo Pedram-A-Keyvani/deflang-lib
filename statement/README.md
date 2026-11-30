@@ -1,7 +1,7 @@
 # statement
 
-Statements: whole lines the reader knows. One file each, written in def with the words
-of the `entry` library. `use core` uses them all.
+Statements are whole lines the interpreter recognizes. Each is declared in its own
+file using the `entry` library. `use core` loads them all.
 
 | File | Use | Gives |
 |---|---|---|

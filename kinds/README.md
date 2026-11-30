@@ -6,7 +6,7 @@ What kind a value is: a whole number, a number, true or false. Not a text with o
 use kinds
 ```
 
-`core` uses it, right after `comparison`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `comparison`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

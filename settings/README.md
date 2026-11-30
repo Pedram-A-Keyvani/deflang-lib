@@ -1,6 +1,8 @@
 # settings
 
-Settings: named values a program takes, checked against the names and kinds it takes. Wherever they come from: a file (files' `the table in file "settings.toml"`), memory, anywhere. The website sample's `def/running.def` takes them from settings.toml, and again whenever it is saved.
+Validate a program's settings table against the names and value kinds it supports.
+Settings can come from a file, memory, or another source. The website sample loads
+`settings.toml` and checks it again whenever the file changes.
 
 ```
 use settings

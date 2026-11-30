@@ -1,8 +1,8 @@
 # flag
 
-Flags, written in brackets right after a language: `python[written] …`, several with
-commas: `python[written, regex] …`. One file each, written in def with the words of
-the `entry` library. `use core` uses both.
+Flags go in brackets after a language: `python[written] …`. Separate multiple flags
+with commas: `python[written, regex] …`. Each flag is declared in its own file using
+the `entry` library. `use core` loads them all.
 
 | File | Use | Gives |
 |---|---|---|

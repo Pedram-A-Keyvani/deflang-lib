@@ -6,9 +6,9 @@ Loops: repeat A0 times, for each A0 in A1, repeat while.
 use loops
 ```
 
-It uses `flag` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `flag`.
 
-`core` uses it first, right after the entries. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows the entries. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

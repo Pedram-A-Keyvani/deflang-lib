@@ -6,7 +6,7 @@ The network, for any server: listening on a host and a port, a request's address
 use http
 ```
 
-It uses `core` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `core`.
 
 | Words | Does | Example |
 |---|---|---|

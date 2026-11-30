@@ -6,9 +6,9 @@ The clock, and lines that run every so often while the program waits for somethi
 use time
 ```
 
-It uses `flag` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `flag`.
 
-`core` uses it, right after `formats`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `formats`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

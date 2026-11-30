@@ -4,8 +4,8 @@ def-lang's interpreter knows two words: `python` and `use`. Everything else, lik
 `def`, `written`, `shared` or `comment is`, is an **entry**, declared in a `.def` file.
 The libraries declare theirs, and you can declare your own the same way.
 
-This page goes from the idea, to a first entry line by line, to each kind of entry.
-The [reference](#7-reference) at the end lists every word.
+Start with the example, then read the section for the entry kind you need. The
+[reference](#7-reference) lists every available word and field.
 
 1. [The Idea](#1-the-idea)
 2. [Your First Entry](#2-your-first-entry)

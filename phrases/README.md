@@ -6,9 +6,9 @@ Phrases that make lines read like English: `the numbers`, `their sum`, `all of n
 use phrases
 ```
 
-It uses `language`, `flag`, `questions`, `checks`, `values`, `console`, `comparison`, `lists` (its `libraries.toml`), installed with it.
+Dependencies (installed automatically): `language`, `flag`, `questions`, `checks`, `values`, `console`, `comparison`, `lists`.
 
-`core` uses it, right after `number-words`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `number-words`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

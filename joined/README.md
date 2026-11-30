@@ -6,7 +6,7 @@ Text and values written next to each other join into one text: `"x = " 2 + 3` is
 use joined
 ```
 
-`core` uses it, right after `console`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `console`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|

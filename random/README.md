@@ -6,7 +6,7 @@ Chance: a random number, a random item.
 use random
 ```
 
-`core` uses it, right after `time`. A library used earlier binds looser: on its own, use it in core's order ([core](../core/README.md)).
+In `core`, it follows `time`. Load order affects how definitions combine; see the [core order](../core/README.md).
 
 | Words | Does | Example |
 |---|---|---|
