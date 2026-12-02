@@ -16,6 +16,6 @@ statement scoped
 //          → the lines one level under it read web/http's phrases first (not checked)
 statement scope
     reading yes
-    words in the scope of A0
+    words in the scope of (A0: [^,]+)
     does in def[written]
         set scope to A0
