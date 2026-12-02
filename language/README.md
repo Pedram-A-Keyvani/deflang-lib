@@ -9,6 +9,19 @@ file:
 | `html.def` | `use language/html` | `html …`: a def whose body is HTML |
 | `css.def` | `use language/css` | `css …`: a def whose body is a style sheet |
 | `javascript.def` | `use language/javascript` | `javascript …`: a def whose body is JavaScript for the browser |
+| [`rust/main.def`](rust/main.def) | install `language/rust`, then `use rust` | `rust …`: a def whose body is compiled Rust |
+
+The Rust library includes its own `adapter.py`, named directly by the `adapter`
+field under `language rust`; the kernel loads it when `use rust` imports the
+library. It requires `rustc` to compile Rust bodies. Install it with:
+
+```console
+def-lang install https://github.com/Pedram-A-Keyvani/deflang-lib.git#language/rust
+```
+
+The adapter implements the generic body-adapter contract. Def-lang keeps
+phrase matching, modifiers, statements, hooks, scopes, and values in its one shared
+kernel. Rust bodies can call back into that kernel through the host API.
 
 ## def
 

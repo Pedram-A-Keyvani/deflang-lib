@@ -10,7 +10,7 @@ The interpreter knows only `python` and `use`; these declare the rest. The flags
 
 | Library | Gives |
 |---|---|
-| [`language`](language/README.md) | Languages for definition bodies, one file each: def, html, css and javascript |
+| [`language`](language/README.md) | Languages for definition bodies: def, html, css and javascript; Rust is an optional adapter library |
 | [`flag`](flag/README.md) | Flags, written in brackets after a language, one file each: written and regex |
 | [`statement`](statement/README.md) | Statements, whole lines the reader knows, one file each: comment, argument, indent, error and echo |
 | [`modifier`](modifier/README.md) | Modifiers, words in front of a line, one file each: shared and internal |
