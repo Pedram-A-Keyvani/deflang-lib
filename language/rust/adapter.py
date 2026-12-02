@@ -499,6 +499,14 @@ class RustBodyAdapter:
             raise DefException(f"Rust body compilation failed:\n{detail}")
         return library_name
 
+    def environment(self):
+        """The compiler a build was made with; None when there is no usable rustc."""
+        compiler = shutil.which(os.environ.get("RUSTC", "rustc"))
+        if compiler is None:
+            return None
+        result = subprocess.run([compiler, "-vV"], capture_output=True, text=True)
+        return None if result.returncode else {"rustc": result.stdout.strip()}
+
     def compile(self, engine, definitions: list[Definition], output_dir: Path) -> dict:
         """Build the group's Rust bodies and return their local artifact references."""
         library = self._compile(definitions, output_dir)
