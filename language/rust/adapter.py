@@ -458,6 +458,7 @@ class RustBodyAdapter:
     """Compile Rust definition bodies to one shared library per build."""
 
     version = "3"
+    host_version = 1
 
     def __init__(self):
         self._libraries: dict[str, ctypes.CDLL] = {}
