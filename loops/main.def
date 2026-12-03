@@ -10,10 +10,16 @@ python[written] repeat A0 times : A1
         self.run(A1)
 
 // Runs the line after the colon once for each item of the list A1, with the item in A0.
+// Over a list, A0 is each item itself: setting it replaces the item.
 // Example: for each n in [1, 2, 3]: say n * 2
 //          → prints 2, 4, 6
 python[written] for each A0 in A1 : A2
-    for ITEM in self.run(A1):
+    ITEMS = self.run(A1)
+    if isinstance(ITEMS, list):
+        # the name is each item of the list: setting it replaces the item
+        self["variables"].for_each(A0, ITEMS, lambda: self.run(A2))
+        return None
+    for ITEM in ITEMS:
         self["variables"][A0] = ITEM
         self.run(A2)
 
