@@ -36,7 +36,7 @@ verbatim python set A0 to A1
     WHAT, TO = " ".join(A0.split()), A1.strip()
     ENTRY = self["entry"]
     if ENTRY is None:
-        self["variables"][" ".join(A0.split())] = self.run(TO)
+        self["variables"][" ".join(A0.split())] = kept(self.run(TO))
         return None
 
     def regex(text, name):

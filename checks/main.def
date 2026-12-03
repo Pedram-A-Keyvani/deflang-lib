@@ -33,5 +33,5 @@ python it becomes A0
     if self["store"]["checks"].get("it") is None:
         raise DefException("there is no 'it' yet: ask 'one of ... is ...?' first")
     ITEMS, INDEX = self["store"]["checks"]["it"]
-    ITEMS[INDEX] = A0
-    self["variables"]["it"] = A0
+    ITEMS[INDEX] = kept(A0)
+    self["variables"]["it"] = ITEMS[INDEX]

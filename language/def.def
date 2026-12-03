@@ -1,4 +1,4 @@
-// def-lang: a def whose body is def-lang. Its lines run one by one, like a file's lines, with A0, A1, ... put in: every value is a variable of the call, named A0, A1, ...; or the words as they are written for a def that keeps its arguments' words. Its value is the value of the last line that has one. The variables it sets are its own and end with it; a def that keeps its arguments' words, or an entry's `does`, runs where it acts. Binding values as variables keeps the body's text the same on every call, so it is parsed once; the words written at the call are kept for error messages.
+// def-lang: a def whose body is def-lang. Its lines run one by one, like a file's lines, with A0, A1, ... put in: every value is a variable of the call, named A0, A1, ..., and an argument written as a variable is that variable, so setting it sets the caller's; or the words as they are written for a def that keeps its arguments' words. Its value is the value of the last line that has one. The variables it sets are its own and end with it; a def that keeps its arguments' words, or an entry's `does`, runs where it acts. Binding values as variables keeps the body's text the same on every call, so it is parsed once; the words written at the call are kept for error messages.
 // Example: twice 4, with def twice A0 whose body is A0 * 2
 //          → 8 (not checked)
 language def
@@ -28,4 +28,7 @@ language def
         else:
             with self.own_variables(ENTRY["definition"].file), self.display_values(ENTRY["written"]):
                 self["variables"].update(OWN)
+                # an argument written as a variable is that variable, for any word that sets it
+                for N, PLACE in ENTRY["places"].items():
+                    self["variables"].link(PREFIX + str(N), PLACE)
                 ENTRY["body"] = self.run_lines(LINES, ENTRY["definition"])

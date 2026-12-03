@@ -45,11 +45,13 @@ python A0 # A1
 python A0 No. A1
     return A0[number(A1) - 1]
 
-// Adds A0 to the end of the list A1, making the list if needed.
+// Adds A0 to the end of the list A1, making the list if needed. A list or table is
+// added as a copy of its own.
 // Example: add "eggs" to list
 //          → list is ["milk", "eggs"], when it was ["milk"]
 python[written] add A0 to A1
-    self["variables"].setdefault(A1, []).append(self.run(A0))
+    VALUE = kept(self.run(A0))  # before the list is made or changed
+    self["variables"].setdefault(A1, []).append(VALUE)
 
 // Removes A0 from the list A1; an error if it isn't there.
 // Example: remove "milk" from list

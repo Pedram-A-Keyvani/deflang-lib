@@ -2,11 +2,12 @@ use flag/written
 
 // ---- values: naming them, choosing one, and other words for words
 
-// Stores the value of A1 under the name A0.
+// Stores the value of A1 under the name A0. A list or table is kept as a copy of
+// its own: changing the one it came from later doesn't change it.
 // Example: x is 2 + 3
 //          → x is 5
 python[written] A0 is A1
-    self["variables"][A0] = self.run(A1)
+    self["variables"][A0] = kept(self.run(A1))
 
 // A0 when A1 is true, otherwise A2. Only the part that is chosen runs.
 // Example: 175 / 100 if 175 > 3 otherwise 175
