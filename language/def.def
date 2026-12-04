@@ -20,7 +20,7 @@ language def
             else:
                 OWN[NAME] = VALUE
                 TEXTS.append(NAME)
-                WRITTEN[NAME] = as_code(VALUE)
+                WRITTEN[NAME] = VALUE  # written when an error shows it, as it is then
         ENTRY["written"] = WRITTEN if not IN_PLACE else {}
         LINES = ENTRY["fill"](ENTRY["template"], TEXTS)
         if IN_PLACE:
