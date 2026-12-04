@@ -2,7 +2,7 @@ use flag/written
 
 // ---- questions
 
-// Flips the answer of the last question, like an else.
+// Flips the answer the line before left, like an else; an error if it left none.
 // Example: is not ?
 //          → yes, after 2 > 3 ?
 python is not ?

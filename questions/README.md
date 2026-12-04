@@ -12,6 +12,6 @@ In `core`, it follows `loops`. Load order affects how definitions combine; see t
 
 | Words | Does | Example |
 |---|---|---|
-| `is not ?` | Flips the answer of the last question, like an else. | `is not ?` |
+| `is not ?` | Flips the answer the line before left, like an else; an error if it left none. | `is not ?` |
 | `A0 ?` | Asks a question: the indented lines below run only if A0 is true. | `5 > 3 ?` |
 | `A0 that A1` | Puts the value of A0 in front of A1 and runs it. | `2 that > 1` |
