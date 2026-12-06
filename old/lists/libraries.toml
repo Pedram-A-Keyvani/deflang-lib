@@ -1,2 +1,3 @@
 # The libraries lists uses: installed with it, the same way.
 flag = { from = "../flag" }
+language = { from = "../language" }

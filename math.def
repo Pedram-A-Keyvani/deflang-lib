@@ -1,0 +1,80 @@
+use numbers
+
+// Example: 22.857 rounded to 1 place
+//          → 22.9
+ccode A0 rounded to A1 places
+ccode A0 rounded to A1 place
+    given value, value, gives int or float
+        double f = dl_real(A0, where);
+        dl_value places = dl_number(A1, where);
+        if (places.tag != DL_INT || places.as.i < 0 || places.as.i > 20) dl_error(where, "round to 0 up to 20 places");
+        char written[400];
+        snprintf(written, sizeof written, "%.*f", (int)places.as.i, f);
+        return dl_tidy(strtod(written, NULL), where);
+
+beside ccode A0 rounded
+    given int, gives int
+        return A0;
+    given value, gives int or float
+        return dl_tidy(rint(dl_real(A0, where)), where);
+
+// The whole numbers from A0 to A1, counting down if A1 is smaller.
+ccode numbers from A0 to A1
+    given int, int, gives range
+        return dl_range(A0, A1);
+    given value, value, gives range
+        dl_value first = dl_number(A0, where), last = dl_number(A1, where);
+        if (first.tag != DL_INT || last.tag != DL_INT) dl_error(where, "only whole numbers can be counted through");
+        return dl_range(first.as.i, last.as.i);
+
+cshared
+    static dl_value dl_arithmetic(char operation, dl_value a, dl_value b, const dl_site *where) {
+        dl_value x = dl_number(a, where), y = dl_number(b, where);
+        if (x.tag == DL_INT && y.tag == DL_INT && operation != '/') {
+            int64_t r;
+            bool over = operation == '+' ? __builtin_add_overflow(x.as.i, y.as.i, &r)
+                      : operation == '-' ? __builtin_sub_overflow(x.as.i, y.as.i, &r) : __builtin_mul_overflow(x.as.i, y.as.i, &r);
+            if (over) dl_error(where, "the result does not fit in 64 bits");
+            return dl_int(r);
+        }
+        double p = dl_real(x, where), q = dl_real(y, where);
+        if (operation == '/' && q == 0) dl_error(where, "cannot divide by zero");
+        return dl_tidy(operation == '+' ? p + q : operation == '-' ? p - q : operation == '*' ? p * q : p / q, where);
+    }
+
+ccode A0 + A1
+    given int, int, gives int
+        int64_t r;
+        if (__builtin_add_overflow(A0, A1, &r)) dl_error(where, "the result does not fit in 64 bits");
+        return r;
+    given value, value, gives int or float
+        return dl_arithmetic('+', A0, A1, where);
+
+beside ccode A0 - A1
+    given int, int, gives int
+        int64_t r;
+        if (__builtin_sub_overflow(A0, A1, &r)) dl_error(where, "the result does not fit in 64 bits");
+        return r;
+    given value, value, gives int or float
+        return dl_arithmetic('-', A0, A1, where);
+
+ccode A0 * A1
+    given int, int, gives int
+        int64_t r;
+        if (__builtin_mul_overflow(A0, A1, &r)) dl_error(where, "the result does not fit in 64 bits");
+        return r;
+    given value, value, gives int or float
+        return dl_arithmetic('*', A0, A1, where);
+
+beside ccode A0 / A1
+    given value, value, gives int or float
+        return dl_arithmetic('/', A0, A1, where);
+
+def A0 squared
+    A0 * A0
+
+def half of A0
+    A0 / 2
+
+def A0 percent of A1
+    A0 * A1 / 100

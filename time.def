@@ -1,0 +1,28 @@
+// The clock.
+
+cshared
+    #include <time.h>
+
+// The current time, like 14:05.
+// Example: the time
+//          → "14:05", the time now (not checked)
+ccode time
+    given nothing, gives text
+        time_t now = time(NULL);
+        struct tm local;
+        localtime_r(&now, &local);
+        char shown[16];
+        strftime(shown, sizeof shown, "%H:%M", &local);
+        return dl_text_new(shown, strlen(shown));
+
+// Today's date, like 2026-11-21.
+// Example: today
+//          → "2026-11-21", today's date (not checked)
+ccode today
+    given nothing, gives text
+        time_t now = time(NULL);
+        struct tm local;
+        localtime_r(&now, &local);
+        char shown[16];
+        strftime(shown, sizeof shown, "%Y-%m-%d", &local);
+        return dl_text_new(shown, strlen(shown));

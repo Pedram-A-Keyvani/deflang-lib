@@ -1,0 +1,70 @@
+// C that the words about numbers share.
+
+cshared
+    #include <errno.h>
+    #include <math.h>
+    static bool dl_digit(char c) { return c >= '0' && c <= '9'; }
+    /* a whole float is a whole number */
+    static dl_value dl_tidy(double f, const dl_site *where) {
+        if (!isfinite(f) || f != trunc(f)) return dl_float(f);
+        if (!(f >= -0x1p63 && f < 0x1p63)) dl_error(where, "the result does not fit in 64 bits");
+        return dl_int((int64_t)f);
+    }
+    /* whether a text reads as a number: 0 no, 1 yes, -1 one too large to hold */
+    static int dl_read_number(dl_text t, dl_value *out) {
+        size_t from = 0, to = t->length;
+        while (from < to && strchr(" \t\r\n", t->at[from])) from++;
+        while (to > from && strchr(" \t\r\n", t->at[to - 1])) to--;
+        const char *s = t->at + from;
+        size_t n = to - from, i = 0, digits = 0;
+        bool real = false;
+        if (i < n && (s[i] == '+' || s[i] == '-')) i++;
+        while (i < n && dl_digit(s[i])) i++, digits++;
+        if (i < n && s[i] == '.') for (real = true, i++; i < n && dl_digit(s[i]);) i++, digits++;
+        if (!digits) return 0;
+        if (i < n && (s[i] == 'e' || s[i] == 'E')) {
+            real = true, i++;
+            if (i < n && (s[i] == '+' || s[i] == '-')) i++;
+            if (i == n || !dl_digit(s[i])) return 0;
+            while (i < n && dl_digit(s[i])) i++;
+        }
+        if (i != n) return 0;
+        char *copy = strndup(s, n);
+        if (!copy) dl_error(NULL, "out of memory");
+        int found = 1;
+        errno = 0;
+        if (real) {
+            double f = strtod(copy, NULL);
+            if (isfinite(f) && f == trunc(f)) {
+                if (f >= -0x1p63 && f < 0x1p63) *out = dl_int((int64_t)f); else found = -1;
+            } else *out = dl_float(f);
+        } else {
+            *out = dl_int(strtoll(copy, NULL, 10));
+            if (errno) found = -1;
+        }
+        free(copy);
+        return found;
+    }
+    static dl_value dl_number(dl_value v, const dl_site *where) {
+        dl_value out;
+        if (v.tag == DL_INT || v.tag == DL_BOOL) return dl_int(v.as.i);
+        if (v.tag == DL_FLOAT) return dl_tidy(v.as.f, where);
+        if (v.tag == DL_TEXT) {
+            int found = dl_read_number(v.as.text, &out);
+            if (found < 0) dl_error(where, "the number does not fit in 64 bits");
+            if (found) return out;
+            dl_error(where, "expected a number, got \"%.*s\"", (int)(v.as.text->length < 60 ? v.as.text->length : 60), v.as.text->at);
+        }
+        dl_error(where, "expected a number, got %s", dl_kind(v));
+    }
+    static double dl_real(dl_value v, const dl_site *where) {
+        dl_value n = dl_number(v, where);
+        return n.tag == DL_INT ? (double)n.as.i : n.as.f;
+    }
+    /* below 0, 0 or above 0 as a is smaller than, equal to or larger than b */
+    static int dl_compare(dl_value a, dl_value b, const dl_site *where) {
+        dl_value x = dl_number(a, where), y = dl_number(b, where);
+        long double p = x.tag == DL_INT ? (long double)x.as.i : (long double)x.as.f;
+        long double q = y.tag == DL_INT ? (long double)y.as.i : (long double)y.as.f;
+        return (p > q) - (p < q);
+    }

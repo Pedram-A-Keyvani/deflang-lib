@@ -1,0 +1,136 @@
+use numbers
+use math
+use comparison
+
+// Adds A0 to the end of the list A1.
+ccode add A0 to A1
+    given value, list
+        dl_list_add(A1, dl_kept(dl_keep(A0)));
+
+ccode count of A0
+    given list, gives int
+        return A0->length;
+    given table, gives int
+        return A0->length;
+    given text, gives int
+        int64_t letters = 0;
+        for (size_t i = 0; i < A0->length; i++) letters += ((unsigned char)A0->at[i] & 0xC0) != 0x80;
+        return letters;
+
+// Adds up the numbers in a list.
+// Example: sum of [1, 2, 3]
+//          → 6
+ccode sum of A0
+    given list, gives int or float
+        if (A0->kind == DL_INT) { /* the list holds whole numbers only */
+            int64_t total = 0;
+            for (size_t i = 0; i < A0->length; i++)
+                if (__builtin_add_overflow(total, A0->items.same[i].i, &total)) dl_error(where, "the result does not fit in 64 bits");
+            return dl_int(total);
+        }
+        dl_value total = dl_int(0);
+        for (size_t i = 0; i < A0->length; i++) total = dl_arithmetic('+', total, dl_list_at(A0, i), where);
+        return total;
+
+ccode largest of A0
+    given list, gives int or float
+        if (!A0->length) dl_error(where, "an empty list has no largest number");
+        if (A0->kind == DL_INT) { /* the list holds whole numbers only */
+            int64_t most = A0->items.same[0].i;
+            for (size_t i = 1; i < A0->length; i++)
+                if (A0->items.same[i].i > most) most = A0->items.same[i].i;
+            return dl_int(most);
+        }
+        size_t best = 0;
+        for (size_t i = 1; i < A0->length; i++)
+            if (dl_compare(dl_list_at(A0, i), dl_list_at(A0, best), where) > 0) best = i;
+        return dl_number(dl_list_at(A0, best), where);
+
+// The smallest number in a list.
+// Example: smallest of [3, 9, 2]
+//          → 2
+ccode smallest of A0
+    given list, gives int or float
+        if (!A0->length) dl_error(where, "an empty list has no smallest number");
+        if (A0->kind == DL_INT) { /* the list holds whole numbers only */
+            int64_t least = A0->items.same[0].i;
+            for (size_t i = 1; i < A0->length; i++)
+                if (A0->items.same[i].i < least) least = A0->items.same[i].i;
+            return dl_int(least);
+        }
+        size_t best = 0;
+        for (size_t i = 1; i < A0->length; i++)
+            if (dl_compare(dl_list_at(A0, i), dl_list_at(A0, best), where) < 0) best = i;
+        return dl_number(dl_list_at(A0, best), where);
+
+
+
+
+// The item at position A1 of a list, counting from 1.
+// Example: [10, 20] # 2
+//          → 20
+ccode A0 # A1
+ccode A0 No. A1
+    given list, value, gives value
+        dl_value n = dl_number(A1, where);
+        if (n.tag != DL_INT) dl_error(where, "an item is found by a whole number");
+        if (n.as.i < 1 || (uint64_t)n.as.i > A0->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)n.as.i, A0->length);
+        return dl_keep(dl_list_at(A0, (size_t)n.as.i - 1));
+
+// The items of a list as one text, with A1 between them.
+// Example: ["milk", "eggs"] joined with ", "
+//          → "milk, eggs"
+ccode A0 joined with A1
+    given list, value, gives text
+        dl_text between = dl_shown(A1);
+        dl_text *shown = dl_allocate(NULL, A0->length ? A0->length : 1, sizeof *shown);
+        size_t length = 0;
+        for (size_t i = 0; i < A0->length; i++) length += (shown[i] = dl_shown(dl_list_at(A0, i)))->length + (i ? between->length : 0);
+        char *data = dl_allocate(NULL, length ? length : 1, 1), *at = data;
+        for (size_t i = 0; i < A0->length; i++) {
+            if (i) memcpy(at, between->at, between->length), at += between->length;
+            memcpy(at, shown[i]->at, shown[i]->length), at += shown[i]->length;
+            dl_drop(dl_of_text(shown[i]));
+        }
+        dl_text all = dl_text_new(data, length);
+        free(data), free(shown);
+        dl_drop(dl_of_text(between));
+        return all;
+
+// Removes A0 from the list A1; an error if it isn't there.
+// Example: remove "milk" from list
+//          → list is ["eggs"], when it was ["milk", "eggs"]
+ccode remove A0 from A1
+    given value, list
+        size_t at = 0;
+        while (at < A1->length && !dl_same(dl_list_at(A1, at), A0)) at++;
+        if (at == A1->length) {
+            dl_text shown = dl_shown(A0);
+            char name[80];
+            snprintf(name, sizeof name, "%.*s", (int)(shown->length < 70 ? shown->length : 70), shown->at);
+            dl_drop(dl_of_text(shown));
+            dl_error(where, "%s is not in the list", name);
+        }
+        dl_value gone = dl_list_at(A1, at);
+        if (A1->kind == DL_MIXED) memmove(&A1->items.mixed[at], &A1->items.mixed[at + 1], (A1->length - at - 1) * sizeof(dl_value));
+        else memmove(&A1->items.same[at], &A1->items.same[at + 1], (A1->length - at - 1) * sizeof(dl_payload));
+        A1->length--;
+        dl_drop(gone);
+
+// The average of the numbers in a list.
+// Example: average of [2, 4, 9]
+//          → 5
+def average of A0
+    sum of A0 / count of A0
+
+// The first item of a list.
+// Example: first of [3, 9, 2]
+//          → 3
+def first of A0
+    A0 # 1
+
+// The last item of a list.
+// Example: last of [3, 9, 2]
+//          → 2
+def last of A0
+    A0 # count of A0

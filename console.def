@@ -1,0 +1,45 @@
+// Talking with the person who runs the program.
+use numbers
+
+// Prints a value.
+// Example: say "Hello world!"
+ccode say A0
+    given value
+        dl_print(A0);
+
+// Asks for a value and gives it the name A0.
+// Example: give weight
+naming ccode give A0
+    given text, gives int or float or text
+        printf("   %.*s? ", (int)A0->length, A0->at);
+        if (fflush(stdout)) exit(1);
+        char *line = NULL;
+        size_t room = 0;
+        ssize_t got = getline(&line, &room, stdin);
+        if (got < 0) dl_error(where, "the input ended");
+        size_t from = 0, to = got;
+        while (from < to && strchr(" \t\r\n", line[from])) from++;
+        while (to > from && strchr(" \t\r\n", line[to - 1])) to--;
+        dl_text text = dl_text_new(line + from, to - from);
+        free(line);
+        dl_value number;
+        int found = dl_read_number(text, &number);
+        if (!found) return dl_of_text(text);
+        dl_drop(dl_of_text(text));
+        if (found < 0) dl_error(where, "the number does not fit in 64 bits");
+        return number;
+
+// Waits until the person has pressed enter A0 times.
+// Example: wait 2 times
+ccode wait A0 times
+ccode wait A0
+    given value
+        dl_value n = dl_number(A0, where);
+        if (n.tag != DL_INT) dl_error(where, "wait for a whole number of times");
+        for (int64_t i = 0; i < n.as.i; i++) {
+            char *line = NULL;
+            size_t room = 0;
+            ssize_t got = getline(&line, &room, stdin);
+            free(line);
+            if (got < 0) dl_error(where, "the input ended");
+        }

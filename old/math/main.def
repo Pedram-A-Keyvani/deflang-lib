@@ -1,3 +1,4 @@
+use language/ccode
 use language/def
 use values
 
@@ -47,6 +48,22 @@ python A0 * A1
 //          → 6
 python sum of A0
     return sum(number(item) for item in A0)
+
+ccode sum of A0
+    given list of int, gives int
+        long total = 0;
+        for (long n = 0; n < dl_list_length(A0); n++)
+            total = DL_ADD(total, dl_list_int_at(A0, n), where);
+        return total;
+    given value, gives int
+        dl_value item;
+        long total = 0;
+        for (size_t at = 0, size = 0; dl_next(A0, &at, &size, &item, where);) {
+            if (item.tag != DL_INT)
+                dl_said("not translated yet: `sum of` over other than whole numbers");
+            total = DL_ADD(total, item.as.i, where);
+        }
+        return total;
 
 // A list of the whole numbers from A0 to A1, counting down if A1 is smaller.
 // Example: numbers from 5 to 1

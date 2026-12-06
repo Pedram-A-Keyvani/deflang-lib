@@ -1,3 +1,4 @@
+use language/ccode
 use flag/written
 
 // ---- lists: their items, and changing them
@@ -7,6 +8,16 @@ use flag/written
 //          → 3
 python count of A0
     return len(A0)
+
+ccode count of A0
+    given list, gives int
+        return dl_list_length(A0);
+    given text, gives int
+        return dl_text_letters(A0);
+    given table, gives int
+        return dl_table_length(A0);
+    given value, fails
+        dl_fail("TypeError", "object of type '%s' has no len()", dl_type_name(A0));
 
 // The first item of a list.
 // Example: first of [3, 9, 2]
@@ -25,6 +36,30 @@ python last of A0
 //          → 9
 python largest of A0
     return max(number(item) for item in A0)
+
+ccode largest of A0
+    given list of int, gives int
+        long largest = 0;
+        for (long n = 0; n < dl_list_length(A0); n++)
+            if (!n || dl_list_int_at(A0, n) > largest)
+                largest = dl_list_int_at(A0, n);
+        if (!dl_list_length(A0))
+            dl_fail("ValueError", "max() iterable argument is empty");
+        return largest;
+    given value, gives int
+        dl_value item;
+        long largest = 0;
+        bool any = false;
+        for (size_t at = 0, size = 0; dl_next(A0, &at, &size, &item, where);) {
+            if (item.tag != DL_INT)
+                dl_said("not translated yet: `largest of` over other than whole numbers");
+            if (!any || item.as.i > largest)
+                largest = item.as.i;
+            any = true;
+        }
+        if (!any)
+            dl_fail("ValueError", "max() iterable argument is empty");
+        return largest;
 
 // The smallest number in a list.
 // Example: smallest of [3, 9, 2]

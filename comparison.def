@@ -1,0 +1,82 @@
+use numbers
+
+cshared
+    static bool dl_same(dl_value a, dl_value b) {
+        dl_value x, y;
+        bool numbers = a.tag != DL_LIST && a.tag != DL_TABLE && a.tag != DL_NOTHING && b.tag != DL_LIST && b.tag != DL_TABLE && b.tag != DL_NOTHING
+            && (a.tag != DL_TEXT || dl_read_number(a.as.text, &x) > 0) && (b.tag != DL_TEXT || dl_read_number(b.as.text, &y) > 0);
+        if (numbers) return !dl_compare(a, b, NULL);
+        if (a.tag != b.tag) return false;
+        if (a.tag == DL_TEXT) return a.as.text->length == b.as.text->length && !memcmp(a.as.text->at, b.as.text->at, a.as.text->length);
+        if (a.tag == DL_LIST) {
+            if (a.as.list->length != b.as.list->length) return false;
+            for (size_t i = 0; i < a.as.list->length; i++)
+                if (!dl_same(dl_list_at(a.as.list, i), dl_list_at(b.as.list, i))) return false;
+            return true;
+        }
+        if (a.tag == DL_TABLE) {
+            if (a.as.table->length != b.as.table->length) return false;
+            for (size_t i = 0; i < a.as.table->length; i++) {
+                const dl_value *found = dl_table_find(b.as.table, a.as.table->keys[i]);
+                if (!found || !dl_same(a.as.table->values[i], *found)) return false;
+            }
+            return true;
+        }
+        return true;
+    }
+
+ccode A0 >= A1
+    given int, int, gives bool
+        return A0 >= A1;
+    given value, value, gives bool
+        return dl_compare(A0, A1, where) >= 0;
+
+beside ccode A0 > A1
+    given int, int, gives bool
+        return A0 > A1;
+    given value, value, gives bool
+        return dl_compare(A0, A1, where) > 0;
+
+beside ccode A0 <= A1
+    given int, int, gives bool
+        return A0 <= A1;
+    given value, value, gives bool
+        return dl_compare(A0, A1, where) <= 0;
+
+beside ccode A0 < A1
+    given int, int, gives bool
+        return A0 < A1;
+    given value, value, gives bool
+        return dl_compare(A0, A1, where) < 0;
+
+// True if A0 and A1 are equal: as numbers when both are numbers.
+beside ccode A0 = A1
+    given int, int, gives bool
+        return A0 == A1;
+    given value, value, gives bool
+        return dl_same(A0, A1);
+
+// Example: 3 is between 1 and 10
+//          → True
+def A0 is between A1 and A2
+def A0 between A1 and A2
+    both A0 > A1 and A0 < A2
+
+// True if the text A0 contains A1, or the list A0 has the item A1, or the table A0 has the name A1.
+// Example: "hello" contains "ell"
+//          → True
+ccode A0 contains A1
+    given text, value, gives bool
+        dl_text part = dl_shown(A1);
+        bool found = part->length == 0 || (part->length <= A0->length && memmem(A0->at, A0->length, part->at, part->length));
+        dl_drop(dl_of_text(part));
+        return found;
+    given list, value, gives bool
+        for (size_t i = 0; i < A0->length; i++)
+            if (dl_same(dl_list_at(A0, i), A1)) return true;
+        return false;
+    given table, value, gives bool
+        dl_text name = dl_shown(A1);
+        bool found = dl_table_find(A0, name) != NULL;
+        dl_drop(dl_of_text(name));
+        return found;
