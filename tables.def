@@ -32,3 +32,13 @@ ccode names of A0
         for (size_t i = 0; i < A0->length; i++)
             dl_list_add(names, dl_keep(dl_of_text(A0->keys[i])));
         return names;
+
+// The table A0, with the values of the table A1 where A0 has none.
+// Example: mine over defaults
+//          → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
+ccode A0 over A1
+    given table, table, gives table
+        dl_table all = dl_table_new();
+        for (size_t i = 0; i < A1->length; i++) dl_table_set(all, A1->keys[i], dl_kept(dl_keep(A1->values[i])));
+        for (size_t i = 0; i < A0->length; i++) dl_table_set(all, A0->keys[i], dl_kept(dl_keep(A0->values[i])));
+        return all;

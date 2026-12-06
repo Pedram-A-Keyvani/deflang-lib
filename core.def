@@ -1,6 +1,7 @@
 // The everyday words. A word used earlier here is looser: a line is split by it first.
 use forms
 use console
+use errors
 use joined
 use logic
 use comparison
@@ -11,3 +12,6 @@ use text
 use lists
 use random
 use time
+use kinds
+use formats
+use number-words

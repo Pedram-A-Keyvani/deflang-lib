@@ -1,0 +1,98 @@
+// Numbers written in words: twenty one, one hundred and five, two thousand twenty six.
+
+def zero
+    0
+def one
+    1
+def two
+    2
+def three
+    3
+def four
+    4
+def five
+    5
+def six
+    6
+def seven
+    7
+def eight
+    8
+def nine
+    9
+def ten
+    10
+def eleven
+    11
+def twelve
+    12
+def thirteen
+    13
+def fourteen
+    14
+def fifteen
+    15
+def sixteen
+    16
+def seventeen
+    17
+def eighteen
+    18
+def nineteen
+    19
+def twenty
+    20
+def thirty
+    30
+def forty
+    40
+def fifty
+    50
+def sixty
+    60
+def seventy
+    70
+def eighty
+    80
+def ninety
+    90
+
+// twenty one
+def twenty A0
+    20 + A0
+def thirty A0
+    30 + A0
+def forty A0
+    40 + A0
+def fifty A0
+    50 + A0
+def sixty A0
+    60 + A0
+def seventy A0
+    70 + A0
+def eighty A0
+    80 + A0
+def ninety A0
+    90 + A0
+
+// one hundred and five
+def A0 hundred
+    A0 * 100
+def A0 hundred and A1
+def A0 hundred A1
+    A0 * 100 + A1
+
+// two thousand twenty six
+def A0 thousand
+    A0 * 1000
+def A0 thousand and A1
+def A0 thousand A1
+    A0 * 1000 + A1
+def A0 million
+    A0 * 1000000
+def A0 million A1
+    A0 * 1000000 + A1
+def A0 billion
+    A0 * 1000000000
+def A0 billion A1
+    A0 * 1000000000 + A1

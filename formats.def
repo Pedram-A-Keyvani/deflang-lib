@@ -1,0 +1,100 @@
+// Values written for others to read.
+
+cshared
+    static void dl_put(char **data, size_t *length, size_t *room, const char *more, size_t n) {
+        if (*length + n > *room) *data = dl_allocate(*data, *room = (*length + n) * 2 + 16, 1);
+        memcpy(*data + *length, more, n), *length += n;
+    }
+    static dl_text dl_done(char *data, size_t length) {
+        dl_text text = dl_text_new(data, length);
+        free(data);
+        return text;
+    }
+    static void dl_json(dl_value v, char **data, size_t *length, size_t *room) {
+        char number[40];
+        switch (v.tag) {
+        case DL_NOTHING: dl_put(data, length, room, "null", 4); break;
+        case DL_BOOL: v.as.i ? dl_put(data, length, room, "true", 4) : dl_put(data, length, room, "false", 5); break;
+        case DL_INT: dl_put(data, length, room, number, (size_t)snprintf(number, sizeof number, "%lld", (long long)v.as.i)); break;
+        case DL_FLOAT: {
+            int digits = 1;
+            do snprintf(number, sizeof number, "%.*g", digits++, v.as.f); while (digits <= 17 && strtod(number, NULL) != v.as.f);
+            dl_put(data, length, room, number, strlen(number));
+            break;
+        }
+        case DL_TEXT: {
+            dl_put(data, length, room, "\"", 1);
+            const unsigned char *s = (const unsigned char *)v.as.text->at, *end = s + v.as.text->length;
+            while (s < end) {
+                unsigned c = *s++;
+                if (c == '"' || c == '\\') { char two[2] = {'\\', (char)c}; dl_put(data, length, room, two, 2); }
+                else if (c == '\n') dl_put(data, length, room, "\\n", 2);
+                else if (c == '\r') dl_put(data, length, room, "\\r", 2);
+                else if (c == '\t') dl_put(data, length, room, "\\t", 2);
+                else if (c == '\b') dl_put(data, length, room, "\\b", 2);
+                else if (c == '\f') dl_put(data, length, room, "\\f", 2);
+                else if (c >= 32 && c < 127) { char one = (char)c; dl_put(data, length, room, &one, 1); }
+                else { /* a letter outside ASCII, written as \uXXXX */
+                    int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+                    unsigned code = more == 3 ? c & 7 : more == 2 ? c & 15 : more == 1 ? c & 31 : c;
+                    for (int i = 0; i < more && s < end; i++) code = code << 6 | (*s++ & 63);
+                    if (code >= 0x10000) {
+                        code -= 0x10000;
+                        dl_put(data, length, room, number, (size_t)snprintf(number, sizeof number, "\\u%04x\\u%04x", 0xD800 + (code >> 10), 0xDC00 + (code & 1023)));
+                    } else dl_put(data, length, room, number, (size_t)snprintf(number, sizeof number, "\\u%04x", code));
+                }
+            }
+            dl_put(data, length, room, "\"", 1);
+            break;
+        }
+        case DL_LIST:
+            dl_put(data, length, room, "[", 1);
+            for (size_t i = 0; i < v.as.list->length; i++) {
+                if (i) dl_put(data, length, room, ", ", 2);
+                dl_json(dl_list_at(v.as.list, i), data, length, room);
+            }
+            dl_put(data, length, room, "]", 1);
+            break;
+        case DL_TABLE:
+            dl_put(data, length, room, "{", 1);
+            for (size_t i = 0; i < v.as.table->length; i++) {
+                if (i) dl_put(data, length, room, ", ", 2);
+                dl_json(dl_of_text(v.as.table->keys[i]), data, length, room);
+                dl_put(data, length, room, ": ", 2);
+                dl_json(v.as.table->values[i], data, length, room);
+            }
+            dl_put(data, length, room, "}", 1);
+            break;
+        default: { /* a range of whole numbers is a list */
+            dl_value list = dl_copied(dl_keep(v));
+            dl_json(list, data, length, room);
+            dl_drop(list);
+        }
+        }
+    }
+
+// The text A0 as HTML shows it: <, >, & and quotes written so a browser shows them as text.
+// Example: "<b>" as html
+//          → "&lt;b&gt;"
+ccode A0 as html
+    given value, gives text
+        dl_text shown = dl_shown(A0);
+        char *data = NULL;
+        size_t length = 0, room = 0;
+        for (size_t i = 0; i < shown->length; i++) {
+            char c = shown->at[i];
+            const char *by = c == '&' ? "&amp;" : c == '<' ? "&lt;" : c == '>' ? "&gt;" : c == '"' ? "&quot;" : c == '\'' ? "&#x27;" : NULL;
+            if (by) dl_put(&data, &length, &room, by, strlen(by)); else dl_put(&data, &length, &room, &c, 1);
+        }
+        dl_drop(dl_of_text(shown));
+        return dl_done(data, length);
+
+// A0 as JSON: a table is an object, a list an array.
+// Example: [1, "a"] as json
+//          → '[1, "a"]'
+ccode A0 as json
+    given value, gives text
+        char *data = NULL;
+        size_t length = 0, room = 0;
+        dl_json(A0, &data, &length, &room);
+        return dl_done(data, length);

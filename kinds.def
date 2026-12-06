@@ -1,0 +1,19 @@
+// What kind a value is. A text with a number in it is still a text.
+
+// Example: 8000 is a whole number
+//          → True
+ccode A0 is a whole number
+    given value, gives bool
+        return A0.tag == DL_INT;
+
+// Example: 0.5 is a number
+//          → True
+ccode A0 is a number
+    given value, gives bool
+        return A0.tag == DL_INT || A0.tag == DL_FLOAT;
+
+// Example: 1 > 2 is true or false
+//          → True
+ccode A0 is true or false
+    given value, gives bool
+        return A0.tag == DL_BOOL;
