@@ -8,6 +8,13 @@ everything else is here.
 on (arithmetic, text and list access, the clock, chance) and for the few words whose
 speed matters. A word has one body.
 
+Text is where C stays. def-lang has no way to add to a text without copying it, so a
+word that builds a text from many pieces (`joined with`, `split by`, `with … replaced by`)
+is C: in def-lang it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
+text letter by letter or piece by piece (`trimmed`, `starts with`, `ends with`, the case
+words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `average of`,
+`first of` and `last of`.
+
 | File | Gives |
 |---|---|
 | `core` | loads the everyday words, in order: earlier is looser |

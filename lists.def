@@ -46,22 +46,6 @@ ccode largest of A0
             if (dl_compare(dl_list_at(A0, i), dl_list_at(A0, best), where) > 0) best = i;
         return dl_number(dl_list_at(A0, best), where);
 
-// The smallest number in a list.
-// Example: smallest of [3, 9, 2]
-//          → 2
-ccode smallest of A0
-    given list, gives int or float
-        if (!A0->length) dl_error(where, "an empty list has no smallest number");
-        if (A0->kind == DL_INT) { /* the list holds whole numbers only */
-            int64_t least = A0->items.same[0].i;
-            for (size_t i = 1; i < A0->length; i++)
-                if (A0->items.same[i].i < least) least = A0->items.same[i].i;
-            return dl_int(least);
-        }
-        size_t best = 0;
-        for (size_t i = 1; i < A0->length; i++)
-            if (dl_compare(dl_list_at(A0, i), dl_list_at(A0, best), where) < 0) best = i;
-        return dl_number(dl_list_at(A0, best), where);
 
 
 
@@ -77,45 +61,7 @@ ccode A0 No. A1
         if (n.as.i < 1 || (uint64_t)n.as.i > A0->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)n.as.i, A0->length);
         return dl_keep(dl_list_at(A0, (size_t)n.as.i - 1));
 
-// The items of a list as one text, with A1 between them.
-// Example: ["milk", "eggs"] joined with ", "
-//          → "milk, eggs"
-ccode A0 joined with A1
-    given list, value, gives text
-        dl_text between = dl_shown(A1);
-        dl_text *shown = dl_allocate(NULL, A0->length ? A0->length : 1, sizeof *shown);
-        size_t length = 0;
-        for (size_t i = 0; i < A0->length; i++) length += (shown[i] = dl_shown(dl_list_at(A0, i)))->length + (i ? between->length : 0);
-        char *data = dl_allocate(NULL, length ? length : 1, 1), *at = data;
-        for (size_t i = 0; i < A0->length; i++) {
-            if (i) memcpy(at, between->at, between->length), at += between->length;
-            memcpy(at, shown[i]->at, shown[i]->length), at += shown[i]->length;
-            dl_drop(dl_of_text(shown[i]));
-        }
-        dl_text all = dl_text_new(data, length);
-        free(data), free(shown);
-        dl_drop(dl_of_text(between));
-        return all;
 
-// Removes A0 from the list A1; an error if it isn't there.
-// Example: remove "milk" from list
-//          → list is ["eggs"], when it was ["milk", "eggs"]
-ccode remove A0 from A1
-    given value, list
-        size_t at = 0;
-        while (at < A1->length && !dl_same(dl_list_at(A1, at), A0)) at++;
-        if (at == A1->length) {
-            dl_text shown = dl_shown(A0);
-            char name[80];
-            snprintf(name, sizeof name, "%.*s", (int)(shown->length < 70 ? shown->length : 70), shown->at);
-            dl_drop(dl_of_text(shown));
-            dl_error(where, "%s is not in the list", name);
-        }
-        dl_value gone = dl_list_at(A1, at);
-        if (A1->kind == DL_MIXED) memmove(&A1->items.mixed[at], &A1->items.mixed[at + 1], (A1->length - at - 1) * sizeof(dl_value));
-        else memmove(&A1->items.same[at], &A1->items.same[at + 1], (A1->length - at - 1) * sizeof(dl_payload));
-        A1->length--;
-        dl_drop(gone);
 
 // The average of the numbers in a list.
 // Example: average of [2, 4, 9]
@@ -134,3 +80,55 @@ def first of A0
 //          → 2
 def last of A0
     A0 # count of A0
+
+// Removes the item at place A0 of the list A1.
+ccode remove item A0 of A1
+    given value, list
+        dl_value place = dl_number(A0, where);
+        if (place.tag != DL_INT || place.as.i < 1 || (uint64_t)place.as.i > A1->length) dl_error(where, "there is no item to remove there");
+        size_t at = (size_t)place.as.i - 1;
+        dl_value gone = dl_list_at(A1, at);
+        if (A1->kind == DL_MIXED) memmove(&A1->items.mixed[at], &A1->items.mixed[at + 1], (A1->length - at - 1) * sizeof(dl_value));
+        else memmove(&A1->items.same[at], &A1->items.same[at + 1], (A1->length - at - 1) * sizeof(dl_payload));
+        A1->length--;
+        dl_drop(gone);
+
+// Removes A0 from the list A1; an error if it isn't there.
+// Example: remove "milk" from list
+//          → list is ["eggs"], when it was ["milk", "eggs"]
+def remove A0 from A1
+    n is 1
+    repeat while (not (A1 # n = A0)) if n <= count of A1 otherwise false
+        n is n + 1
+    n > count of A1 ?
+        fail with A0 " is not in the list"
+    remove item n of A1
+
+// The smallest number in a list.
+// Example: smallest of [3, 9, 2]
+//          → 2
+def smallest of A0
+    best is A0 # 1
+    for each n in A0 : best is n if n < best otherwise best
+    best
+
+// The items of a list as one text, with A1 between them. A text is built in one go:
+// def-lang has no way to add to a text without copying it.
+// Example: ["milk", "eggs"] joined with ", "
+//          → "milk, eggs"
+ccode A0 joined with A1
+    given list, value, gives text
+        dl_text between = dl_shown(A1);
+        dl_text *shown = dl_allocate(NULL, A0->length ? A0->length : 1, sizeof *shown);
+        size_t length = 0;
+        for (size_t i = 0; i < A0->length; i++) length += (shown[i] = dl_shown(dl_list_at(A0, i)))->length + (i ? between->length : 0);
+        char *data = dl_allocate(NULL, length ? length : 1, 1), *at = data;
+        for (size_t i = 0; i < A0->length; i++) {
+            if (i) memcpy(at, between->at, between->length), at += between->length;
+            memcpy(at, shown[i]->at, shown[i]->length), at += shown[i]->length;
+            dl_drop(dl_of_text(shown[i]));
+        }
+        dl_text all = dl_text_new(data, length);
+        free(data), free(shown);
+        dl_drop(dl_of_text(between));
+        return all;

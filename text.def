@@ -70,43 +70,183 @@ ccode length of A0
         for (size_t i = 0; i < A0->length; i++) letters += ((unsigned char)A0->at[i] & 0xC0) != 0x80;
         return letters;
 
+// ---- what def-lang cannot do for itself: the letters of a text. A letter is a
+// character of UTF-8; places count from 1.
+
 cshared
-    /* letters of the English alphabet only: other letters stay as they are */
-    static dl_text dl_cased(dl_value v, int (*change)(int)) {
-        dl_text shown = dl_shown(v);
-        char *data = dl_allocate(NULL, shown->length ? shown->length : 1, 1);
-        for (size_t i = 0; i < shown->length; i++) data[i] = (char)change((unsigned char)shown->at[i]);
-        dl_text all = dl_text_new(data, shown->length);
-        free(data);
-        dl_drop(dl_of_text(shown));
-        return all;
+    /* how many letters a text has */
+    static size_t dl_letters(dl_text t) {
+        size_t n = 0;
+        for (size_t i = 0; i < t->length; i++) n += ((unsigned char)t->at[i] & 0xC0) != 0x80;
+        return n;
     }
-    static int dl_upper(int c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
-    static int dl_lower(int c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
+    /* the byte where the letter `place` (counted from 0) starts, or the end */
+    static size_t dl_byte(dl_text t, size_t place) {
+        size_t i = 0;
+        for (; i < t->length; i++)
+            if (((unsigned char)t->at[i] & 0xC0) != 0x80 && !place--) return i;
+        return t->length;
+    }
+    static int64_t dl_whole(dl_value v, const dl_site *where) {
+        dl_value n = dl_number(v, where);
+        if (n.tag != DL_INT) dl_error(where, "a place in a text is a whole number");
+        return n.as.i;
+    }
 
-// The text in capital letters (English letters only).
-// Example: "hi" in upper case
-//          → "HI"
-ccode A0 in upper case
+// The letter at place A0 of a text.
+// Example: letter 2 of "abc"
+//          → "b"
+ccode letter A0 of A1
+    given value, value, gives text
+        dl_text all = dl_shown(A1);
+        int64_t n = dl_whole(A0, where);
+        if (n < 1 || (uint64_t)n > dl_letters(all)) dl_error(where, "there is no letter %lld: the text has %zu", (long long)n, dl_letters(all));
+        size_t from = dl_byte(all, (size_t)n - 1), to = dl_byte(all, (size_t)n);
+        dl_text one = dl_text_part(all, from, to - from);
+        dl_drop(dl_of_text(all));
+        return one;
+
+// The part of a text from the letter at place A1 to the one at place A2; nothing outside it is asked for.
+// Example: part of "hello" from 2 to 4
+//          → "ell"
+ccode part of A0 from A1 to A2
+    given value, value, value, gives text
+        dl_text all = dl_shown(A0);
+        int64_t from = dl_whole(A1, where), to = dl_whole(A2, where), last = (int64_t)dl_letters(all);
+        if (from < 1) from = 1;
+        if (to > last) to = last;
+        size_t start = from > to ? 0 : dl_byte(all, (size_t)from - 1), end = from > to ? 0 : dl_byte(all, (size_t)to);
+        dl_text part = dl_text_part(all, start, end - start);
+        dl_drop(dl_of_text(all));
+        return part;
+
+// The place where the text A0 first is in the text A1, or 0 if it is not in it.
+// Example: position of "lo" in "hello"
+//          → 4
+ccode position of A0 in A1
+    given value, value, gives int
+        dl_text needle = dl_shown(A0), all = dl_shown(A1);
+        const char *found = needle->length ? memmem(all->at, all->length, needle->at, needle->length) : all->at;
+        int64_t place = 0;
+        if (found) {
+            for (const char *s = all->at; s <= found; s++) place += ((unsigned char)*s & 0xC0) != 0x80;
+            if (found == all->at + all->length) place = (int64_t)dl_letters(all) + 1;
+        }
+        dl_drop(dl_of_text(needle)), dl_drop(dl_of_text(all));
+        return place;
+
+// The number of a letter, as Unicode gives it.
+// Example: code of "a"
+//          → 97
+ccode code of A0
+    given value, gives int
+        dl_text one = dl_shown(A0);
+        if (dl_letters(one) != 1) dl_error(where, "only one letter has a code");
+        const unsigned char *s = (const unsigned char *)one->at;
+        int more = s[0] >= 0xF0 ? 3 : s[0] >= 0xE0 ? 2 : s[0] >= 0xC0 ? 1 : 0;
+        int64_t code = more == 3 ? s[0] & 7 : more == 2 ? s[0] & 15 : more == 1 ? s[0] & 31 : s[0];
+        for (int i = 1; i <= more && i < (int)one->length; i++) code = code << 6 | (s[i] & 63);
+        dl_drop(dl_of_text(one));
+        return code;
+
+// The letter that has the number A0.
+// Example: letter with code 97
+//          → "a"
+ccode letter with code A0
     given value, gives text
-        return dl_cased(A0, dl_upper);
+        int64_t code = dl_whole(A0, where);
+        if (code < 1 || code > 0x10FFFF) dl_error(where, "no letter has the code %lld", (long long)code);
+        char out[4];
+        size_t n = code < 0x80 ? (out[0] = (char)code, 1)
+                 : code < 0x800 ? (out[0] = (char)(0xC0 | code >> 6), out[1] = (char)(0x80 | (code & 63)), 2)
+                 : code < 0x10000 ? (out[0] = (char)(0xE0 | code >> 12), out[1] = (char)(0x80 | (code >> 6 & 63)), out[2] = (char)(0x80 | (code & 63)), 3)
+                 : (out[0] = (char)(0xF0 | code >> 18), out[1] = (char)(0x80 | (code >> 12 & 63)), out[2] = (char)(0x80 | (code >> 6 & 63)), out[3] = (char)(0x80 | (code & 63)), 4);
+        return dl_text_new(out, n);
 
-// The text in small letters (English letters only).
-// Example: "HI" in lower case
+// ---- the rest is def-lang
+
+// True if A0 is one space, tab or line break.
+// Example: " " is blank
+//          → True
+def A0 is blank
+    either code of A0 = 32 or both code of A0 >= 9 and code of A0 <= 13
+
+// The text A0 without the spaces around it.
+// Example: "  hi " trimmed
 //          → "hi"
-ccode A0 in lower case
-    given value, gives text
-        return dl_cased(A0, dl_lower);
+def A0 trimmed
+    first is 1
+    last is length of A0
+    repeat while ((letter first of A0) is blank) if first <= last otherwise false
+        first is first + 1
+    repeat while ((letter last of A0) is blank) if last >= first otherwise false
+        last is last - 1
+    part of A0 from first to last
+
+
 
 // True if the text A0 starts with A1.
 // Example: "/admin/users" starts with "/admin/"
 //          → True
-ccode A0 starts with A1
-    given value, value, gives bool
-        dl_text all = dl_shown(A0), start = dl_shown(A1);
-        bool yes = start->length <= all->length && !memcmp(all->at, start->at, start->length);
-        dl_drop(dl_of_text(all)), dl_drop(dl_of_text(start));
-        return yes;
+def A0 starts with A1
+    position of A1 in (part of A0 from 1 to length of A1) = 1
+
+// True if the text A0 ends with A1.
+// Example: "/admin/" ends with "/"
+//          → True
+def A0 ends with A1
+    size is length of A0
+    n is length of A1
+    both size >= n and position of A1 in (part of A0 from (size - n + 1) to size) = 1
+
+
+
+// The text A0 without A1 at its end, as often as it is there.
+// Example: "/admin//" without "/" at the end
+//          → "/admin"
+def A0 without A1 at the end
+    rest is "" A0
+    repeat while both length of A1 > 0 and rest ends with A1
+        rest is part of rest from 1 to (length of rest - length of A1)
+    rest
+
+// The letters of a text, one by one.
+// Example: letters of "abc"
+//          → ["a", "b", "c"]
+ccode letters of A0
+    given value, gives list
+        dl_text all = dl_shown(A0);
+        dl_list letters = dl_list_new();
+        for (size_t at = 0, to; at < all->length; at = to) {
+            to = at + 1;
+            while (to < all->length && ((unsigned char)all->at[to] & 0xC0) == 0x80) to++;
+            dl_list_add(letters, dl_of_text(dl_text_part(all, at, to - at)));
+        }
+        dl_drop(dl_of_text(all));
+        return letters;
+
+// The text A0 with every A1 in it written as A2. A text is built in one go: def-lang
+// has no way to add to a text without copying it.
+// Example: "a-b-c" with "-" replaced by "+"
+//          → "a+b+c"
+ccode A0 with A1 replaced by A2
+    given value, value, value, gives text
+        dl_text all = dl_shown(A0), old = dl_shown(A1), by = dl_shown(A2);
+        char *data = dl_allocate(NULL, 1, 1);
+        size_t length = 0, room = 1;
+        for (size_t at = 0; at < all->length;) {
+            const char *found = old->length ? memmem(all->at + at, all->length - at, old->at, old->length) : NULL;
+            size_t to = found ? (size_t)(found - all->at) : all->length;
+            size_t need = length + (to - at) + (found ? by->length : 0);
+            if (need > room) data = dl_allocate(data, room = need * 2, 1);
+            memcpy(data + length, all->at + at, to - at), length += to - at;
+            if (found) memcpy(data + length, by->at, by->length), length += by->length;
+            at = found ? to + old->length : all->length;
+        }
+        dl_text done = dl_text_new(data, length);
+        free(data);
+        dl_drop(dl_of_text(all)), dl_drop(dl_of_text(old)), dl_drop(dl_of_text(by));
+        return done;
 
 // The parts of the text A0 between each A1, without the spaces around them.
 // Example: "visits, time" split by ","
@@ -128,14 +268,22 @@ ccode A0 split by A1
         dl_drop(dl_of_text(all)), dl_drop(dl_of_text(by));
         return parts;
 
-// The text A0 without A1 at its end, as often as it is there.
-// Example: "/admin//" without "/" at the end
-//          → "/admin"
-ccode A0 without A1 at the end
-    given value, value, gives text
-        dl_text all = dl_shown(A0), end = dl_shown(A1);
-        size_t length = all->length;
-        while (end->length && length >= end->length && !memcmp(all->at + length - end->length, end->at, end->length)) length -= end->length;
-        dl_text kept = dl_text_part(all, 0, length);
-        dl_drop(dl_of_text(all)), dl_drop(dl_of_text(end));
-        return kept;
+// The text in capital letters (English letters only).
+// Example: "hi" in upper case
+//          → "HI"
+def A0 in upper case
+    done is []
+    for each c in letters of A0
+        n is code of c
+        add (letter with code (n - 32 if both n >= 97 and n <= 122 otherwise n)) to done
+    done joined with ""
+
+// The text in small letters (English letters only).
+// Example: "HI" in lower case
+//          → "hi"
+def A0 in lower case
+    done is []
+    for each c in letters of A0
+        n is code of c
+        add (letter with code (n + 32 if both n >= 65 and n <= 90 otherwise n)) to done
+    done joined with ""

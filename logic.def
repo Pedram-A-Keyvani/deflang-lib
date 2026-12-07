@@ -15,3 +15,13 @@ ccode both A0 and A1
 ccode not A0
     given value, gives bool
         return !dl_truth(A0);
+
+// Example: true
+//          → True
+ccode true
+    given nothing, gives bool
+        return true;
+
+ccode false
+    given nothing, gives bool
+        return false;
