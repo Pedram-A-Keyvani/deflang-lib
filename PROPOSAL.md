@@ -106,7 +106,9 @@ Stop after each step to judge it.
 
 1. Compile-time kind answers and free library calls. **Done:** `answers` lines in `ccode`
    words; with `+` written in def-lang, all five benchmarks are within 2% of today.
-2. Running def-lang while compiling, `self`, `beside` and the units example.
+2. Running def-lang while compiling, `self`, `beside` and the units example. **Done as a first
+   version:** the units example and a modifier written in def-lang work. The library's own
+   `beside` is still a C hook, because it is used before `core` is loaded.
 3. `machine` and flags in brackets; convert `comparison.def` and `math.def`.
 4. The rest of the library.
 5. `deflang words`, listing every phrase with its file and line, and the editor using it.

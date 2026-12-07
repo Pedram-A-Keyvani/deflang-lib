@@ -136,6 +136,14 @@ modifier beside
     on define in c
         if (self->before) self->word->level = self->before->level;
 
+// The word is looser than the one defined before it: a line is split by this one first.
+modifier looser
+    on define in c
+        if (self->before) self->word->level = self->before->level - 1;
+
+// The word is tighter than all before it, as a word is without a modifier; it says so.
+modifier tighter
+
 // A0 is the name of a variable. The word gets the name as a text, and the name gets what the
 // word gives (`give weight`).
 modifier naming
