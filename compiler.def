@@ -1,4 +1,7 @@
-use entries
+use languages
+use statements
+use number-words
+
 // How `self` travels between the compiler and the lines that run while compiling.
 // A record is a line: how deep, the name, the kind of value, and the value.
 
@@ -67,10 +70,10 @@ machine the language as it is
         return all;
 
 // Gives `self` back to the compiler, which takes what changed.
-machine tell the compiler A0
+machine tell the compiler STATE
     given table
         const char *path = getenv("DEFLANG_TOLD");
         FILE *to = path ? fopen(path, "wb") : NULL;
         if (!to) dl_error(where, "only the compiler can be told");
-        for (size_t i = 0; i < A0->length; i++) dl_record(to, 0, A0->keys[i]->at, A0->keys[i]->length, A0->values[i]);
+        for (size_t i = 0; i < STATE->length; i++) dl_record(to, 0, STATE->keys[i]->at, STATE->keys[i]->length, STATE->values[i]);
         fclose(to);

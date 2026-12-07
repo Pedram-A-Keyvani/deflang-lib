@@ -1,9 +1,14 @@
-use entries
+use languages
+use comparison
+
 // Everyday ways to say things.
 
 // x is empty  /  is x empty?
 // Example: [] is empty
 //          → True
-def A0 is empty
-def A0 empty
-    count of A0 = 0
+def VALUE is empty
+def VALUE empty
+    count of VALUE = 0
+
+// the words used by those above
+use lists

@@ -1,4 +1,6 @@
-use entries
+use languages
+use formats
+
 // Numbers written in words: twenty one, one hundred and five, two thousand twenty six.
 
 def zero
@@ -59,41 +61,41 @@ def ninety
     90
 
 // twenty one
-def twenty A0
-    20 + A0
-def thirty A0
-    30 + A0
-def forty A0
-    40 + A0
-def fifty A0
-    50 + A0
-def sixty A0
-    60 + A0
-def seventy A0
-    70 + A0
-def eighty A0
-    80 + A0
-def ninety A0
-    90 + A0
+def twenty UNITS
+    20 + UNITS
+def thirty UNITS
+    30 + UNITS
+def forty UNITS
+    40 + UNITS
+def fifty UNITS
+    50 + UNITS
+def sixty UNITS
+    60 + UNITS
+def seventy UNITS
+    70 + UNITS
+def eighty UNITS
+    80 + UNITS
+def ninety UNITS
+    90 + UNITS
 
 // one hundred and five
-def A0 hundred
-    A0 * 100
-def A0 hundred and A1
-def A0 hundred A1
-    A0 * 100 + A1
+def COUNT hundred
+    COUNT * 100
+def COUNT hundred and REST
+def COUNT hundred REST
+    COUNT * 100 + REST
 
 // two thousand twenty six
-def A0 thousand
-    A0 * 1000
-def A0 thousand and A1
-def A0 thousand A1
-    A0 * 1000 + A1
-def A0 million
-    A0 * 1000000
-def A0 million A1
-    A0 * 1000000 + A1
-def A0 billion
-    A0 * 1000000000
-def A0 billion A1
-    A0 * 1000000000 + A1
+def COUNT thousand
+    COUNT * 1000
+def COUNT thousand and REST
+def COUNT thousand REST
+    COUNT * 1000 + REST
+def COUNT million
+    COUNT * 1000000
+def COUNT million REST
+    COUNT * 1000000 + REST
+def COUNT billion
+    COUNT * 1000000000
+def COUNT billion REST
+    COUNT * 1000000000 + REST

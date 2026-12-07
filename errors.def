@@ -1,12 +1,14 @@
-use entries
+use languages
+use console
+
 // Stopping.
 
-// Stops the program with the message A0, a value like any other: "port " port " is taken".
+// Stops the program with the message MESSAGE, a value like any other: "port " port " is taken".
 // Example: fail with "no " 1 + 1
 //          → error: no 2
-machine fail with A0
+machine fail with MESSAGE
     given value
-        dl_text shown = dl_shown(A0);
+        dl_text shown = dl_shown(MESSAGE);
         char message[400];
         snprintf(message, sizeof message, "%.*s", (int)(shown->length < 390 ? shown->length : 390), shown->at);
         dl_error(where, "%s", message);

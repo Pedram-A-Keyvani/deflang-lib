@@ -1,31 +1,6 @@
-// The words a library is written with. The kernel reads only `use` and the four words that
-// declare an entry: `language`, `modifier`, `statement` and `flag`. Every other word of a line,
-// like `def`, `machine`, `beside` or `cshared`, is declared in a file like this one, and what it
-// does is the C of its hooks. A library, or a program, can declare its own, or leave one out.
-//
-// A file must `use entries` (or declare its own entries) before it writes a word declared here.
-//
-// An entry has these lines under it:
-//
-//   words PATTERN        how a statement or flag is written: `words for A0 in A1`. A0, A1, ...
-//                        take the words in their places, up to the next word of the pattern.
-//                        Without it, the name is the pattern.
-//   on define in c       a language, modifier or flag: runs when a word is made, before its
-//                        phrase is read. A language first, then the modifiers in front of it
-//                        from the left, then a flag: `language[flag, flag] phrase`.
-//   on body in c         a language: runs when the lines below a word are known.
-//   on line in c         a statement: runs when its line is read.
-//
-// The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
-//   self->word      the word being made (level, takes, naming, blocks, leftward, does, reads,
-//                   versions), self->before the word made before it
-//   self->phrase    the phrase as written; a hook may change it
-//   self->line      the header, or the statement's line, with the lines below it
-//   self->args[]    what `words` took
-//   self->replace   lines to read in the place of the header or statement
-//   self->program   what the program keeps: words, shared C, its own lines
-
-// ---- languages: a word is defined by a line that starts with its language, then its phrase
+// A word is defined by a line that starts with its language, then its phrase. The last five are
+// the forms the compiler works out itself, because only a part of a line may run, or a name is set.
+// How an entry and its hooks are written: see ENTRIES.md.
 
 // A word whose body is lines of def-lang. A phrase that begins with an argument, like `A0 - A1`,
 // groups from the left: a - b - c is (a - b) - c.
@@ -95,9 +70,6 @@ language machine
         }
         if (!word->versions.length) fail(word->line, "a C body needs a `given` line");
 
-// ---- the forms of the language that the compiler works out itself, because only a part of a
-// line may run, or a name is set. Each is a language with no body.
-
 // Runs what follows the colon, or the lines below, once for each item, with the item in A0.
 language kernel each
     on define in c
@@ -127,60 +99,3 @@ language kernel while
     on define in c
         self->word->does = WHILE;
         self->word->blocks = true;
-
-// ---- modifiers: words in front of a language
-
-// The word is on the level of the one defined before it, not looser than it. Of two words on
-// one level, the one with more fixed words wins; later ones lose.
-modifier beside
-    on define in c
-        if (self->before) self->word->level = self->before->level;
-
-// The word is looser than the one defined before it: a line is split by this one first.
-modifier looser
-    on define in c
-        if (self->before) self->word->level = self->before->level - 1;
-
-// The word is tighter than all before it, as a word is without a modifier; it says so.
-modifier tighter
-
-// A0 is the name of a variable. The word gets the name as a text, and the name gets what the
-// word gives (`give weight`).
-modifier naming
-    on define in c
-        self->word->naming = true;
-
-// ---- statements: a whole line
-
-// C that every word of the library shares (includes, types, helpers): the lines below it are
-// written at the top of the C file.
-statement cshared
-    on line in c
-        push(&self->program->shared, self->line);
-
-// ---- flags: a line under a header, before its body
-
-// `[for NAME in [a, b, c]]` after a language makes one word for each of a, b and c, with NAME
-// written as that value in the phrase and the body. The first is as written; the others go
-// beside it. Several names take several words from each item: `[for X Y in [a b, c d]]`.
-flag for
-    words for A0 in A1
-    on define in c
-        char *names = copy(self->args[0], strlen(self->args[0])), *list = copy(self->args[1], strlen(self->args[1]));
-        size_t length = strlen(list);
-        if (length < 3 || list[0] != '[' || list[length - 1] != ']') fail(self->line, "write `for NAME in [a, b]`");
-        list[length - 1] = 0;
-        char *name[8], *rest;
-        int count = 0;
-        for (char *one = strtok_r(names, " ", &rest); one && count < 8; one = strtok_r(NULL, " ", &rest)) name[count++] = one;
-        char *items;
-        for (char *item = strtok_r(list + 1, ",", &items); item; item = strtok_r(NULL, ",", &items)) {
-            Line *made = self->line;
-            char *values, *value = strtok_r(item, " ", &values);
-            for (int n = 0; n < count; n++, value = strtok_r(NULL, " ", &values)) {
-                if (!value) fail(self->line, "each item needs one word for each name");
-                made = hook_substitute(made, 0, name[n], value);
-            }
-            if (self->replace.length) made->text = form("beside %s", made->text);
-            push(&self->replace, made);
-        }

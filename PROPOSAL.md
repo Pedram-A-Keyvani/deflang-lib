@@ -1,6 +1,6 @@
 # Proposal: an extendable language that compiles to fast code
 
-Updated 2026-12-07. Step 1 of the order of work is done; the rest is not implemented. The
+Updated 2026-12-07. Steps 1 to 4 of the order of work are done; 5 and 6 are not implemented. The
 measurements in the table below were made on scratch copies before step 1.
 
 ## The idea
@@ -108,12 +108,12 @@ Stop after each step to judge it.
    words; with `+` written in def-lang, all five benchmarks are within 2% of today.
 2. Running def-lang while compiling, `self`, `beside` and the units example. **Done as a first
    version:** the units example and a modifier written in def-lang work. The library's own
-   `beside` is still a C hook, because it is used before `core` is loaded.
+   `beside` is still a C hook, because it is used before the `compiler` words are loaded.
    `self` now holds the words, the entries and a developer's own data, and changes to it
    change the language. The reading order (step 6) and the C of the hooks are not in it.
 3. `machine` and flags in brackets; convert `comparison.def` and `math.def`. **Done:**
    `ccode` is now `machine` in every library file; `comparison.def` and `math.def` use capitals.
-4. The rest of the library.
+4. The rest of the library. **Done:** every word names its arguments in capitals.
 5. `deflang words`, listing every phrase with its file and line, and the editor using it.
 6. The reading order.
 

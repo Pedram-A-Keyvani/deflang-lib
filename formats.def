@@ -1,4 +1,7 @@
-use entries
+use languages
+use statements
+use kinds
+
 // Values written for others to read.
 
 cshared
@@ -10,9 +13,9 @@ cshared
 // A text as JSON writes it, in quotes: letters outside ASCII as \uXXXX.
 // Example: json text of "é"
 //          → "\"\\u00e9\""
-machine json text of A0
+machine json text of VALUE
     given value, gives text
-        dl_text shown = dl_shown(A0);
+        dl_text shown = dl_shown(VALUE);
         char *data = NULL, number[24];
         size_t length = 0, room = 0;
         dl_put(&data, &length, &room, "\"", 1);
@@ -42,11 +45,11 @@ machine json text of A0
         free(data);
         return all;
 
-// The text A0 as HTML shows it: <, >, & and quotes written so a browser shows them as text.
+// The text TEXT as HTML shows it: <, >, & and quotes written so a browser shows them as text.
 // Example: "<b>" as html
 //          → "&lt;b&gt;"
-def A0 as html
-    shown is "" A0
+def TEXT as html
+    shown is "" TEXT
     shown is shown with "&" replaced by "&amp;"
     shown is shown with "<" replaced by "&lt;"
     shown is shown with ">" replaced by "&gt;"
@@ -54,25 +57,25 @@ def A0 as html
     shown is shown with "'" replaced by "&#x27;"
     shown
 
-// A0 as JSON: a table is an object, a list an array.
+// VALUE as JSON: a table is an object, a list an array.
 // Example: [1, "a"] as json
 //          → '[1, "a"]'
-def A0 as json
+def VALUE as json
     result is "null"
-    A0 is true or false ?
-        result is "true" if A0 otherwise "false"
-    A0 is a number ?
-        result is "" A0
-    A0 is a text ?
-        result is json text of A0
-    A0 is a list ?
+    VALUE is true or false ?
+        result is "true" if VALUE otherwise "false"
+    VALUE is a number ?
+        result is "" VALUE
+    VALUE is a text ?
+        result is json text of VALUE
+    VALUE is a list ?
         parts is []
-        for each item in A0 : add (item as json) to parts
+        for each item in VALUE : add (item as json) to parts
         result is "[" (parts joined with ", ") "]"
-    A0 is a table ?
+    VALUE is a table ?
         parts is []
-        for each name in names of A0
-            member is A0 at name
+        for each name in names of VALUE
+            member is VALUE at name
             add (json text of name) ": " (member as json) to parts
         result is "{" (parts joined with ", ") "}"
     result

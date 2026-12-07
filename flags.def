@@ -1,0 +1,38 @@
+// `for` writes `beside` in front of the words it repeats.
+use modifiers
+
+// A flag is written in brackets after a language: `language[flag, flag] phrase`.
+// How an entry and its hooks are written: see ENTRIES.md.
+
+// `[literal HTML]` after a language: HTML is part of the phrase, though it is in capitals.
+// Several words go in one: `[literal JSON URL]`.
+flag literal
+    words literal A0
+    on define in c
+        char *names = copy(self->args[0], strlen(self->args[0])), *rest;
+        for (char *name = strtok_r(names, " ", &rest); name; name = strtok_r(NULL, " ", &rest)) push(&self->word->literal, name);
+
+// `[for NAME in [a, b, c]]` after a language makes one word for each of a, b and c, with NAME
+// written as that value in the phrase and the body. The first is as written; the others go
+// beside it. Several names take several words from each item: `[for X Y in [a b, c d]]`.
+flag for
+    words for A0 in A1
+    on define in c
+        char *names = copy(self->args[0], strlen(self->args[0])), *list = copy(self->args[1], strlen(self->args[1]));
+        size_t length = strlen(list);
+        if (length < 3 || list[0] != '[' || list[length - 1] != ']') fail(self->line, "write `for NAME in [a, b]`");
+        list[length - 1] = 0;
+        char *name[8], *rest;
+        int count = 0;
+        for (char *one = strtok_r(names, " ", &rest); one && count < 8; one = strtok_r(NULL, " ", &rest)) name[count++] = one;
+        char *items;
+        for (char *item = strtok_r(list + 1, ",", &items); item; item = strtok_r(NULL, ",", &items)) {
+            Line *made = self->line;
+            char *values, *value = strtok_r(item, " ", &values);
+            for (int n = 0; n < count; n++, value = strtok_r(NULL, " ", &values)) {
+                if (!value) fail(self->line, "each item needs one word for each name");
+                made = hook_substitute(made, 0, name[n], value);
+            }
+            if (self->replace.length) made->text = form("beside %s", made->text);
+            push(&self->replace, made);
+        }

@@ -1,4 +1,8 @@
-use entries
+use languages
+use modifiers
+use statements
+use flags
+use tables
 use numbers
 
 // Example: 22.857 rounded to 1 place

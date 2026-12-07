@@ -1,45 +1,47 @@
-use entries
+use languages
+use phrases
+
 // Tables hold values under names, in the order the names were put in.
 
 machine a new table
     given nothing, gives table
         return dl_table_new();
 
-// Puts A0 in the table A1 under the name A2.
-machine put A0 in A1 at A2
+// Puts VALUE in the table TABLE under the name KEY.
+machine put VALUE in TABLE at KEY
     given value, table, value
-        dl_text name = dl_shown(A2);
-        dl_table_set(A1, name, dl_kept(dl_keep(A0)));
+        dl_text name = dl_shown(KEY);
+        dl_table_set(TABLE, name, dl_kept(dl_keep(VALUE)));
         dl_drop(dl_of_text(name));
 
-// What is under the name A1, or nothing.
-machine A0 at A1
+// What is under the name KEY, or nothing.
+machine TABLE at KEY
     given table, value, gives value
-        dl_text name = dl_shown(A1);
-        const dl_value *found = dl_table_find(A0, name);
+        dl_text name = dl_shown(KEY);
+        const dl_value *found = dl_table_find(TABLE, name);
         dl_drop(dl_of_text(name));
         return found ? dl_keep(*found) : dl_nothing();
 
-machine A0 has A1
+machine TABLE has KEY
     given table, value, gives bool
-        dl_text name = dl_shown(A1);
-        bool found = dl_table_find(A0, name) != NULL;
+        dl_text name = dl_shown(KEY);
+        bool found = dl_table_find(TABLE, name) != NULL;
         dl_drop(dl_of_text(name));
         return found;
 
-machine names of A0
+machine names of TABLE
     given table, gives list
         dl_list names = dl_list_new();
-        for (size_t i = 0; i < A0->length; i++)
-            dl_list_add(names, dl_keep(dl_of_text(A0->keys[i])));
+        for (size_t i = 0; i < TABLE->length; i++)
+            dl_list_add(names, dl_keep(dl_of_text(TABLE->keys[i])));
         return names;
 
-// The table A0, with the values of the table A1 where A0 has none.
+// The table TABLE, with the values of the table DEFAULTS where TABLE has none.
 // Example: mine over defaults
 //          → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
-machine A0 over A1
+machine TABLE over DEFAULTS
     given table, table, gives table
         dl_table all = dl_table_new();
-        for (size_t i = 0; i < A1->length; i++) dl_table_set(all, A1->keys[i], dl_kept(dl_keep(A1->values[i])));
-        for (size_t i = 0; i < A0->length; i++) dl_table_set(all, A0->keys[i], dl_kept(dl_keep(A0->values[i])));
+        for (size_t i = 0; i < DEFAULTS->length; i++) dl_table_set(all, DEFAULTS->keys[i], dl_kept(dl_keep(DEFAULTS->values[i])));
+        for (size_t i = 0; i < TABLE->length; i++) dl_table_set(all, TABLE->keys[i], dl_kept(dl_keep(TABLE->values[i])));
         return all;

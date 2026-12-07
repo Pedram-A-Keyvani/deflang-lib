@@ -1,18 +1,21 @@
-use entries
-// Talking with the person who runs the program.
+use languages
+use modifiers
+use forms
 use numbers
+
+// Talking with the person who runs the program.
 
 // Prints a value.
 // Example: say "Hello world!"
-machine say A0
+machine say VALUE
     given value
-        dl_print(A0);
+        dl_print(VALUE);
 
-// Asks for a value and gives it the name A0.
+// Asks for a value and gives it the name NAME.
 // Example: give weight
-naming machine give A0
+naming machine give NAME
     given text, gives int or float or text
-        printf("   %.*s? ", (int)A0->length, A0->at);
+        printf("   %.*s? ", (int)NAME->length, NAME->at);
         if (fflush(stdout)) exit(1);
         char *line = NULL;
         size_t room = 0;
@@ -30,12 +33,12 @@ naming machine give A0
         if (found < 0) dl_error(where, "the number does not fit in 64 bits");
         return number;
 
-// Waits until the person has pressed enter A0 times.
+// Waits until the person has pressed enter COUNT times.
 // Example: wait 2 times
-machine wait A0 times
-machine wait A0
+machine wait COUNT times
+machine wait COUNT
     given value
-        dl_value n = dl_number(A0, where);
+        dl_value n = dl_number(COUNT, where);
         if (n.tag != DL_INT) dl_error(where, "wait for a whole number of times");
         for (int64_t i = 0; i < n.as.i; i++) {
             char *line = NULL;

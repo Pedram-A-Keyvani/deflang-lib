@@ -1,4 +1,8 @@
-use entries
+use languages
+use modifiers
+use statements
+use errors
+
 // Text and values next to each other join into one text.
 
 cshared
@@ -19,14 +23,14 @@ cshared
 
 // Example: "x = " 2 " here"
 //          → "x = 2 here"
-machine A0 "A1" A2
+machine LEFT "MIDDLE" RIGHT
     given value, text, value, gives text
-        return dl_joined(3, (dl_value[]){A0, dl_of_text(A1), A2});
+        return dl_joined(3, (dl_value[]){LEFT, dl_of_text(MIDDLE), RIGHT});
 
-beside machine "A0" A1
+beside machine "TEXT" VALUE
     given text, value, gives text
-        return dl_joined(2, (dl_value[]){dl_of_text(A0), A1});
+        return dl_joined(2, (dl_value[]){dl_of_text(TEXT), VALUE});
 
-beside machine A0 "A1"
+beside machine VALUE "TEXT"
     given value, text, gives text
-        return dl_joined(2, (dl_value[]){A0, dl_of_text(A1)});
+        return dl_joined(2, (dl_value[]){VALUE, dl_of_text(TEXT)});

@@ -1,6 +1,9 @@
-use entries
-// Chance.
+use languages
+use statements
+use lists
 use numbers
+
+// Chance.
 
 cshared
     #include <time.h>
@@ -25,12 +28,12 @@ cshared
         return x % many;
     }
 
-// A random whole number from A0 to A1.
+// A random whole number from LOW to HIGH.
 // Example: random number between 1 and 6
 //          → a whole number from 1 to 6, like 4
-machine random number between A0 and A1
+machine random number between LOW and HIGH
     given value, value, gives int
-        dl_value low = dl_number(A0, where), high = dl_number(A1, where);
+        dl_value low = dl_number(LOW, where), high = dl_number(HIGH, where);
         if (low.tag != DL_INT || high.tag != DL_INT) dl_error(where, "a random number is chosen between whole numbers");
         if (low.as.i > high.as.i) dl_error(where, "no whole number lies between %lld and %lld", (long long)low.as.i, (long long)high.as.i);
         return (int64_t)((uint64_t)low.as.i + dl_chance_to((uint64_t)high.as.i - (uint64_t)low.as.i));
@@ -38,5 +41,5 @@ machine random number between A0 and A1
 // A random item of a list.
 // Example: random item of ["rock", "paper", "scissors"]
 //          → one of them, like "paper"
-def random item of A0
-    A0 # random number between 1 and count of A0
+def random item of LIST
+    LIST # random number between 1 and count of LIST
