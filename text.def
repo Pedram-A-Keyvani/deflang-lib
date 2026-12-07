@@ -55,7 +55,7 @@ cshared
     }
 
 // The words of a text, split at spaces.
-ccode words of A0
+machine words of A0
     given text, gives list
         return dl_words(A0);
     given value, gives list
@@ -65,7 +65,7 @@ ccode words of A0
         return words;
 
 // How many letters a text has.
-ccode length of A0
+machine length of A0
     given text, gives int
         int64_t letters = 0;
         for (size_t i = 0; i < A0->length; i++) letters += ((unsigned char)A0->at[i] & 0xC0) != 0x80;
@@ -97,7 +97,7 @@ cshared
 // The letter at place A0 of a text.
 // Example: letter 2 of "abc"
 //          → "b"
-ccode letter A0 of A1
+machine letter A0 of A1
     given value, value, gives text
         dl_text all = dl_shown(A1);
         int64_t n = dl_whole(A0, where);
@@ -110,7 +110,7 @@ ccode letter A0 of A1
 // The part of a text from the letter at place A1 to the one at place A2; nothing outside it is asked for.
 // Example: part of "hello" from 2 to 4
 //          → "ell"
-ccode part of A0 from A1 to A2
+machine part of A0 from A1 to A2
     given value, value, value, gives text
         dl_text all = dl_shown(A0);
         int64_t from = dl_whole(A1, where), to = dl_whole(A2, where), last = (int64_t)dl_letters(all);
@@ -124,7 +124,7 @@ ccode part of A0 from A1 to A2
 // The place where the text A0 first is in the text A1, or 0 if it is not in it.
 // Example: position of "lo" in "hello"
 //          → 4
-ccode position of A0 in A1
+machine position of A0 in A1
     given value, value, gives int
         dl_text needle = dl_shown(A0), all = dl_shown(A1);
         const char *found = needle->length ? memmem(all->at, all->length, needle->at, needle->length) : all->at;
@@ -139,7 +139,7 @@ ccode position of A0 in A1
 // The number of a letter, as Unicode gives it.
 // Example: code of "a"
 //          → 97
-ccode code of A0
+machine code of A0
     given value, gives int
         dl_text one = dl_shown(A0);
         if (dl_letters(one) != 1) dl_error(where, "only one letter has a code");
@@ -153,7 +153,7 @@ ccode code of A0
 // The letter that has the number A0.
 // Example: letter with code 97
 //          → "a"
-ccode letter with code A0
+machine letter with code A0
     given value, gives text
         int64_t code = dl_whole(A0, where);
         if (code < 1 || code > 0x10FFFF) dl_error(where, "no letter has the code %lld", (long long)code);
@@ -214,7 +214,7 @@ def A0 without A1 at the end
 // The letters of a text, one by one.
 // Example: letters of "abc"
 //          → ["a", "b", "c"]
-ccode letters of A0
+machine letters of A0
     given value, gives list
         dl_text all = dl_shown(A0);
         dl_list letters = dl_list_new();
@@ -230,7 +230,7 @@ ccode letters of A0
 // has no way to add to a text without copying it.
 // Example: "a-b-c" with "-" replaced by "+"
 //          → "a+b+c"
-ccode A0 with A1 replaced by A2
+machine A0 with A1 replaced by A2
     given value, value, value, gives text
         dl_text all = dl_shown(A0), old = dl_shown(A1), by = dl_shown(A2);
         char *data = dl_allocate(NULL, 1, 1);
@@ -252,7 +252,7 @@ ccode A0 with A1 replaced by A2
 // The parts of the text A0 between each A1, without the spaces around them.
 // Example: "visits, time" split by ","
 //          → ["visits", "time"]
-ccode A0 split by A1
+machine A0 split by A1
     given value, value, gives list
         dl_text all = dl_shown(A0), by = dl_shown(A1);
         if (!by->length) dl_error(where, "a text cannot be split by nothing");

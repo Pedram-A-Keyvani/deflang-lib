@@ -111,7 +111,8 @@ Stop after each step to judge it.
    `beside` is still a C hook, because it is used before `core` is loaded.
    `self` now holds the words, the entries and a developer's own data, and changes to it
    change the language. The reading order (step 6) and the C of the hooks are not in it.
-3. `machine` and flags in brackets; convert `comparison.def` and `math.def`.
+3. `machine` and flags in brackets; convert `comparison.def` and `math.def`. **Done:**
+   `ccode` is now `machine` in every library file; `comparison.def` and `math.def` use capitals.
 4. The rest of the library.
 5. `deflang words`, listing every phrase with its file and line, and the editor using it.
 6. The reading order.

@@ -3,30 +3,32 @@ use numbers
 
 // Example: 22.857 rounded to 1 place
 //          → 22.9
-ccode A0 rounded to A1 places
-ccode A0 rounded to A1 place
+machine NUMBER rounded to PLACES places
+machine NUMBER rounded to PLACES place
     given value, value, gives int or float
-        double f = dl_real(A0, where);
-        dl_value places = dl_number(A1, where);
+        double f = dl_real(NUMBER, where);
+        dl_value places = dl_number(PLACES, where);
         if (places.tag != DL_INT || places.as.i < 0 || places.as.i > 20) dl_error(where, "round to 0 up to 20 places");
         char written[400];
         snprintf(written, sizeof written, "%.*f", (int)places.as.i, f);
         return dl_tidy(strtod(written, NULL), where);
 
-beside ccode A0 rounded
+beside machine NUMBER rounded
     given int, gives int
-        return A0;
+        return NUMBER;
     given value, gives int or float
-        return dl_tidy(rint(dl_real(A0, where)), where);
+        return dl_tidy(rint(dl_real(NUMBER, where)), where);
 
-// The whole numbers from A0 to A1, counting down if A1 is smaller.
-ccode numbers from A0 to A1
+// The whole numbers from FIRST to LAST, counting down if LAST is smaller.
+machine numbers from FIRST to LAST
     given int, int, gives range
-        return dl_range(A0, A1);
+        return dl_range(FIRST, LAST);
     given value, value, gives range
-        dl_value first = dl_number(A0, where), last = dl_number(A1, where);
+        dl_value first = dl_number(FIRST, where), last = dl_number(LAST, where);
         if (first.tag != DL_INT || last.tag != DL_INT) dl_error(where, "only whole numbers can be counted through");
         return dl_range(first.as.i, last.as.i);
+
+
 
 cshared
     static dl_value dl_arithmetic(char operation, dl_value a, dl_value b, const dl_site *where) {
@@ -43,39 +45,32 @@ cshared
         return dl_tidy(operation == '+' ? p + q : operation == '-' ? p - q : operation == '*' ? p * q : p / q, where);
     }
 
-ccode A0 + A1
+// Whole numbers stay exact; a result too big for 64 bits stops with an error.
+machine[for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_overflow]] A SIGN B
     given int, int, gives int
         int64_t r;
-        if (__builtin_add_overflow(A0, A1, &r)) dl_error(where, "the result does not fit in 64 bits");
+        if (CHECK(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
         return r;
     given value, value, gives int or float
-        return dl_arithmetic('+', A0, A1, where);
+        return dl_arithmetic('SIGN', A, B, where);
 
-beside ccode A0 - A1
+machine A * B
     given int, int, gives int
         int64_t r;
-        if (__builtin_sub_overflow(A0, A1, &r)) dl_error(where, "the result does not fit in 64 bits");
+        if (__builtin_mul_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
         return r;
     given value, value, gives int or float
-        return dl_arithmetic('-', A0, A1, where);
+        return dl_arithmetic('*', A, B, where);
 
-ccode A0 * A1
-    given int, int, gives int
-        int64_t r;
-        if (__builtin_mul_overflow(A0, A1, &r)) dl_error(where, "the result does not fit in 64 bits");
-        return r;
+beside machine A / B
     given value, value, gives int or float
-        return dl_arithmetic('*', A0, A1, where);
+        return dl_arithmetic('/', A, B, where);
 
-beside ccode A0 / A1
-    given value, value, gives int or float
-        return dl_arithmetic('/', A0, A1, where);
+def NUMBER squared
+    NUMBER * NUMBER
 
-def A0 squared
-    A0 * A0
+def half of NUMBER
+    NUMBER / 2
 
-def half of A0
-    A0 / 2
-
-def A0 percent of A1
-    A0 * A1 / 100
+def PERCENT percent of WHOLE
+    PERCENT * WHOLE / 100

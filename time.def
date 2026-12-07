@@ -7,7 +7,7 @@ cshared
 // The current time, like 14:05.
 // Example: the time
 //          → "14:05", the time now (not checked)
-ccode time
+machine time
     given nothing, gives text
         time_t now = time(NULL);
         struct tm local;
@@ -19,7 +19,7 @@ ccode time
 // Today's date, like 2026-11-21.
 // Example: today
 //          → "2026-11-21", today's date (not checked)
-ccode today
+machine today
     given nothing, gives text
         time_t now = time(NULL);
         struct tm local;

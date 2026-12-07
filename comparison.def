@@ -26,44 +26,43 @@ cshared
         return true;
     }
 
-// The four orders of two numbers (or two texts): one word for each operator.
-ccode A0 OP A1
-    for OP in >= > <= <
+// The four orders of two numbers (or two texts): one word for each sign.
+machine[for SIGN in [>=, >, <=, <]] A SIGN B
     given int, int, gives bool
-        return A0 OP A1;
+        return A SIGN B;
     given float, float, gives bool
-        return A0 OP A1;
+        return A SIGN B;
     given value, value, gives bool
-        return dl_compare(A0, A1, where) OP 0;
+        return dl_compare(A, B, where) SIGN 0;
 
-// True if A0 and A1 are equal: as numbers when both are numbers.
-beside ccode A0 = A1
+// True if A and B are equal: as numbers when both are numbers.
+beside machine A = B
     given int, int, gives bool
-        return A0 == A1;
+        return A == B;
     given value, value, gives bool
-        return dl_same(A0, A1);
+        return dl_same(A, B);
 
 // Example: 3 is between 1 and 10
 //          → True
-def A0 is between A1 and A2
-def A0 between A1 and A2
-    both A0 > A1 and A0 < A2
+def VALUE is between LOW and HIGH
+def VALUE between LOW and HIGH
+    both VALUE > LOW and VALUE < HIGH
 
-// True if the text A0 contains A1, or the list A0 has the item A1, or the table A0 has the name A1.
+// True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
 // Example: "hello" contains "ell"
 //          → True
-ccode A0 contains A1
+machine WHOLE contains PART
     given text, value, gives bool
-        dl_text part = dl_shown(A1);
-        bool found = part->length == 0 || (part->length <= A0->length && memmem(A0->at, A0->length, part->at, part->length));
+        dl_text part = dl_shown(PART);
+        bool found = part->length == 0 || (part->length <= WHOLE->length && memmem(WHOLE->at, WHOLE->length, part->at, part->length));
         dl_drop(dl_of_text(part));
         return found;
     given list, value, gives bool
-        for (size_t i = 0; i < A0->length; i++)
-            if (dl_same(dl_list_at(A0, i), A1)) return true;
+        for (size_t i = 0; i < WHOLE->length; i++)
+            if (dl_same(dl_list_at(WHOLE, i), PART)) return true;
         return false;
     given table, value, gives bool
-        dl_text name = dl_shown(A1);
-        bool found = dl_table_find(A0, name) != NULL;
+        dl_text name = dl_shown(PART);
+        bool found = dl_table_find(WHOLE, name) != NULL;
         dl_drop(dl_of_text(name));
         return found;

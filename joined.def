@@ -19,14 +19,14 @@ cshared
 
 // Example: "x = " 2 " here"
 //          → "x = 2 here"
-ccode A0 "A1" A2
+machine A0 "A1" A2
     given value, text, value, gives text
         return dl_joined(3, (dl_value[]){A0, dl_of_text(A1), A2});
 
-beside ccode "A0" A1
+beside machine "A0" A1
     given text, value, gives text
         return dl_joined(2, (dl_value[]){dl_of_text(A0), A1});
 
-beside ccode A0 "A1"
+beside machine A0 "A1"
     given value, text, gives text
         return dl_joined(2, (dl_value[]){A0, dl_of_text(A1)});

@@ -4,13 +4,13 @@ use numbers
 
 // Prints a value.
 // Example: say "Hello world!"
-ccode say A0
+machine say A0
     given value
         dl_print(A0);
 
 // Asks for a value and gives it the name A0.
 // Example: give weight
-naming ccode give A0
+naming machine give A0
     given text, gives int or float or text
         printf("   %.*s? ", (int)A0->length, A0->at);
         if (fflush(stdout)) exit(1);
@@ -32,8 +32,8 @@ naming ccode give A0
 
 // Waits until the person has pressed enter A0 times.
 // Example: wait 2 times
-ccode wait A0 times
-ccode wait A0
+machine wait A0 times
+machine wait A0
     given value
         dl_value n = dl_number(A0, where);
         if (n.tag != DL_INT) dl_error(where, "wait for a whole number of times");

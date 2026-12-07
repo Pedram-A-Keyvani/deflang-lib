@@ -1,33 +1,33 @@
 use entries
 // Tables hold values under names, in the order the names were put in.
 
-ccode a new table
+machine a new table
     given nothing, gives table
         return dl_table_new();
 
 // Puts A0 in the table A1 under the name A2.
-ccode put A0 in A1 at A2
+machine put A0 in A1 at A2
     given value, table, value
         dl_text name = dl_shown(A2);
         dl_table_set(A1, name, dl_kept(dl_keep(A0)));
         dl_drop(dl_of_text(name));
 
 // What is under the name A1, or nothing.
-ccode A0 at A1
+machine A0 at A1
     given table, value, gives value
         dl_text name = dl_shown(A1);
         const dl_value *found = dl_table_find(A0, name);
         dl_drop(dl_of_text(name));
         return found ? dl_keep(*found) : dl_nothing();
 
-ccode A0 has A1
+machine A0 has A1
     given table, value, gives bool
         dl_text name = dl_shown(A1);
         bool found = dl_table_find(A0, name) != NULL;
         dl_drop(dl_of_text(name));
         return found;
 
-ccode names of A0
+machine names of A0
     given table, gives list
         dl_list names = dl_list_new();
         for (size_t i = 0; i < A0->length; i++)
@@ -37,7 +37,7 @@ ccode names of A0
 // The table A0, with the values of the table A1 where A0 has none.
 // Example: mine over defaults
 //          → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
-ccode A0 over A1
+machine A0 over A1
     given table, table, gives table
         dl_table all = dl_table_new();
         for (size_t i = 0; i < A1->length; i++) dl_table_set(all, A1->keys[i], dl_kept(dl_keep(A1->values[i])));

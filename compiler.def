@@ -35,7 +35,7 @@ cshared
     }
 
 // `self` as the compiler has it.
-ccode the language as it is
+machine the language as it is
     given nothing, gives table
         dl_table all = dl_table_new();
         dl_value inside[64];
@@ -67,7 +67,7 @@ ccode the language as it is
         return all;
 
 // Gives `self` back to the compiler, which takes what changed.
-ccode tell the compiler A0
+machine tell the compiler A0
     given table
         const char *path = getenv("DEFLANG_TOLD");
         FILE *to = path ? fopen(path, "wb") : NULL;

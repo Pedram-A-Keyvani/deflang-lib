@@ -1,7 +1,7 @@
 # deflang-lib
 
 The words of [deflang](../deflang-c): one file for each subject, `core.def` to load the
-everyday ones. `entries.def` declares the words a library is written with (`def`, `ccode`, `beside`,
+everyday ones. `entries.def` declares the words a library is written with (`def`, `machine`, `beside`,
 `cshared`, ...), each with the C of its hooks; the kernel knows only `use` and the four words that declare them, and five
 forms it works out itself (`forms.def` gives them their phrases). Everything else is here.
 

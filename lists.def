@@ -4,11 +4,11 @@ use math
 use comparison
 
 // Adds A0 to the end of the list A1.
-ccode add A0 to A1
+machine add A0 to A1
     given value, list
         dl_list_add(A1, dl_kept(dl_keep(A0)));
 
-ccode count of A0
+machine count of A0
     given list, gives int
         return A0->length;
     given table, gives int
@@ -21,7 +21,7 @@ ccode count of A0
 // Adds up the numbers in a list.
 // Example: sum of [1, 2, 3]
 //          → 6
-ccode sum of A0
+machine sum of A0
     given list, gives int or float
         if (A0->kind == DL_INT) { /* the list holds whole numbers only */
             int64_t total = 0;
@@ -33,7 +33,7 @@ ccode sum of A0
         for (size_t i = 0; i < A0->length; i++) total = dl_arithmetic('+', total, dl_list_at(A0, i), where);
         return total;
 
-ccode largest of A0
+machine largest of A0
     given list, gives int or float
         if (!A0->length) dl_error(where, "an empty list has no largest number");
         if (A0->kind == DL_INT) { /* the list holds whole numbers only */
@@ -54,8 +54,8 @@ ccode largest of A0
 // The item at position A1 of a list, counting from 1.
 // Example: [10, 20] # 2
 //          → 20
-ccode A0 # A1
-ccode A0 No. A1
+machine A0 # A1
+machine A0 No. A1
     given list, value, gives value
         dl_value n = dl_number(A1, where);
         if (n.tag != DL_INT) dl_error(where, "an item is found by a whole number");
@@ -83,7 +83,7 @@ def last of A0
     A0 # count of A0
 
 // Removes the item at place A0 of the list A1.
-ccode remove item A0 of A1
+machine remove item A0 of A1
     given value, list
         dl_value place = dl_number(A0, where);
         if (place.tag != DL_INT || place.as.i < 1 || (uint64_t)place.as.i > A1->length) dl_error(where, "there is no item to remove there");
@@ -117,7 +117,7 @@ def smallest of A0
 // def-lang has no way to add to a text without copying it.
 // Example: ["milk", "eggs"] joined with ", "
 //          → "milk, eggs"
-ccode A0 joined with A1
+machine A0 joined with A1
     given list, value, gives text
         dl_text between = dl_shown(A1);
         dl_text *shown = dl_allocate(NULL, A0->length ? A0->length : 1, sizeof *shown);

@@ -4,7 +4,7 @@ use entries
 // Stops the program with the message A0, a value like any other: "port " port " is taken".
 // Example: fail with "no " 1 + 1
 //          → error: no 2
-ccode fail with A0
+machine fail with A0
     given value
         dl_text shown = dl_shown(A0);
         char message[400];

@@ -28,7 +28,7 @@ cshared
 // A random whole number from A0 to A1.
 // Example: random number between 1 and 6
 //          → a whole number from 1 to 6, like 4
-ccode random number between A0 and A1
+machine random number between A0 and A1
     given value, value, gives int
         dl_value low = dl_number(A0, where), high = dl_number(A1, where);
         if (low.tag != DL_INT || high.tag != DL_INT) dl_error(where, "a random number is chosen between whole numbers");

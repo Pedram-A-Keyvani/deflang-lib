@@ -1,6 +1,6 @@
 // The words a library is written with. The kernel reads only `use` and the four words that
 // declare an entry: `language`, `modifier`, `statement` and `flag`. Every other word of a line,
-// like `def`, `ccode`, `beside` or `cshared`, is declared in a file like this one, and what it
+// like `def`, `machine`, `beside` or `cshared`, is declared in a file like this one, and what it
 // does is the C of its hooks. A library, or a program, can declare its own, or leave one out.
 //
 // A file must `use entries` (or declare its own entries) before it writes a word declared here.
@@ -8,11 +8,11 @@
 // An entry has these lines under it:
 //
 //   words PATTERN        how a statement or flag is written: `words for A0 in A1`. A0, A1, ...
-//                        take the words in their places; the last takes all that is left.
+//                        take the words in their places, up to the next word of the pattern.
 //                        Without it, the name is the pattern.
 //   on define in c       a language, modifier or flag: runs when a word is made, before its
 //                        phrase is read. A language first, then the modifiers in front of it
-//                        from the left, then a flag.
+//                        from the left, then a flag: `language[flag, flag] phrase`.
 //   on body in c         a language: runs when the lines below a word are known.
 //   on line in c         a statement: runs when its line is read.
 //
@@ -42,7 +42,7 @@ language def
 // An `answers` line lets the compiler answer a question while compiling, when it knows the
 // kinds: `answers int or float` says the word is true exactly when A0 is one of those;
 // `answers and`, `answers or` and `answers not` say it joins or turns such questions.
-language ccode
+language machine
     on define in c
         self->word->does = CCODE;
         self->word->reads = BODY_VERSIONS;
@@ -160,16 +160,27 @@ statement cshared
 
 // ---- flags: a line under a header, before its body
 
-// `for NAME in a b c` under a header makes one word for each of a, b and c, with NAME written
-// as that value in the phrase and the body. The first is as written; the others go beside it.
+// `[for NAME in [a, b, c]]` after a language makes one word for each of a, b and c, with NAME
+// written as that value in the phrase and the body. The first is as written; the others go
+// beside it. Several names take several words from each item: `[for X Y in [a b, c d]]`.
 flag for
     words for A0 in A1
     on define in c
-        char *values = copy(self->args[1], strlen(self->args[1]));
-        bool first = true;
-        for (char *value = strtok(values, " "); value; value = strtok(NULL, " ")) {
-            Line *one = hook_substitute(self->line, 1, self->args[0], value);
-            if (!first) one->text = form("beside %s", one->text);
-            first = false;
-            push(&self->replace, one);
+        char *names = copy(self->args[0], strlen(self->args[0])), *list = copy(self->args[1], strlen(self->args[1]));
+        size_t length = strlen(list);
+        if (length < 3 || list[0] != '[' || list[length - 1] != ']') fail(self->line, "write `for NAME in [a, b]`");
+        list[length - 1] = 0;
+        char *name[8], *rest;
+        int count = 0;
+        for (char *one = strtok_r(names, " ", &rest); one && count < 8; one = strtok_r(NULL, " ", &rest)) name[count++] = one;
+        char *items;
+        for (char *item = strtok_r(list + 1, ",", &items); item; item = strtok_r(NULL, ",", &items)) {
+            Line *made = self->line;
+            char *values, *value = strtok_r(item, " ", &values);
+            for (int n = 0; n < count; n++, value = strtok_r(NULL, " ", &values)) {
+                if (!value) fail(self->line, "each item needs one word for each name");
+                made = hook_substitute(made, 0, name[n], value);
+            }
+            if (self->replace.length) made->text = form("beside %s", made->text);
+            push(&self->replace, made);
         }
