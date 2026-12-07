@@ -2,18 +2,21 @@ use entries
 // Example: either 1 > 2 or 3 > 2
 //          → True
 ccode either A0 or A1
+    answers or
     given value, value, gives bool
         return dl_truth(A0) || dl_truth(A1);
 
 // Example: both 1 < 2 and 3 > 2
 //          → True
 ccode both A0 and A1
+    answers and
     given value, value, gives bool
         return dl_truth(A0) && dl_truth(A1);
 
 // Example: not 1 > 2
 //          → True
 ccode not A0
+    answers not
     given value, gives bool
         return !dl_truth(A0);
 

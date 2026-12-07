@@ -38,6 +38,10 @@ language def
 // A word whose body is C, once for each kind of values it takes: a `given` line lists one kind
 // for each of A0, A1, ..., then `gives` the kind of value it makes (or several kinds, with `or`
 // between). The C lines below it are the function body, where A0, A1, ... are the arguments.
+//
+// An `answers` line lets the compiler answer a question while compiling, when it knows the
+// kinds: `answers int or float` says the word is true exactly when A0 is one of those;
+// `answers and`, `answers or` and `answers not` say it joins or turns such questions.
 language ccode
     on define in c
         self->word->does = CCODE;
@@ -49,6 +53,20 @@ language ccode
         for (size_t i = 0; i < word->line->below.length; i++) {
             Line *line = word->line->below.at[i];
             Tokens tokens = tokens_of(line, line->text);
+            if (tokens.length > 1 && !strcmp(tokens.at[0].text, "answers")) {
+                static const struct { const char *name; unsigned kind; } asked[] = {{"nothing", NOTHING}, {"bool", BOOL}, {"int", INT}, {"float", FLOAT}, {"text", TEXT}, {"list", LIST | RANGE}, {"table", TABLE}};
+                const char *first = tokens.at[1].text;
+                word->answers = !strcmp(first, "and") ? ASKS_AND : !strcmp(first, "or") ? ASKS_OR : !strcmp(first, "not") ? ASKS_NOT : ASKS_KIND;
+                if (word->takes != (word->answers == ASKS_AND || word->answers == ASKS_OR ? 2 : 1)) fail(line, "`answers %s` does not fit this phrase", first);
+                for (int t = 1; word->answers == ASKS_KIND && t < tokens.length; t += 2) {
+                    unsigned kind = 0;
+                    for (size_t k = 0; k < sizeof asked / sizeof *asked; k++)
+                        if (!strcmp(tokens.at[t].text, asked[k].name)) kind = asked[k].kind;
+                    if (!kind || (t + 1 < tokens.length && strcmp(tokens.at[t + 1].text, "or"))) fail(line, "`answers` names kinds with `or` between, or `and`, `or`, `not`");
+                    word->asks |= kind;
+                }
+                continue;
+            }
             if (!tokens.length || strcmp(tokens.at[0].text, "given")) fail(line, "a C body is made of `given` lines");
             Version *version = take(sizeof *version);
             version->line = line;

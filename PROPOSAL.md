@@ -1,7 +1,7 @@
 # Proposal: an extendable language that compiles to fast code
 
-Updated 2026-12-07. Nothing here is implemented yet; the measurements were made on
-scratch copies.
+Updated 2026-12-07. Step 1 of the order of work is done; the rest is not implemented. The
+measurements in the table below were made on scratch copies before step 1.
 
 ## The idea
 
@@ -104,7 +104,8 @@ Only `+` was changed. `-`, `*` and the comparisons are not measured.
 
 Stop after each step to judge it.
 
-1. Compile-time kind answers and free library calls.
+1. Compile-time kind answers and free library calls. **Done:** `answers` lines in `ccode`
+   words; with `+` written in def-lang, all five benchmarks are within 2% of today.
 2. Running def-lang while compiling, `self`, `beside` and the units example.
 3. `machine` and flags in brackets; convert `comparison.def` and `math.def`.
 4. The rest of the library.

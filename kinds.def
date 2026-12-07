@@ -4,35 +4,41 @@ use entries
 // Example: 8000 is a whole number
 //          → True
 ccode A0 is a whole number
+    answers int
     given value, gives bool
         return A0.tag == DL_INT;
 
 // Example: 0.5 is a number
 //          → True
 ccode A0 is a number
+    answers int or float
     given value, gives bool
         return A0.tag == DL_INT || A0.tag == DL_FLOAT;
 
 // Example: 1 > 2 is true or false
 //          → True
 ccode A0 is true or false
+    answers bool
     given value, gives bool
         return A0.tag == DL_BOOL;
 
 // Example: "hi" is a text
 //          → True
 ccode A0 is a text
+    answers text
     given value, gives bool
         return A0.tag == DL_TEXT;
 
 // Example: [1] is a list
 //          → True
 ccode A0 is a list
+    answers list
     given value, gives bool
         return A0.tag == DL_LIST || A0.tag == DL_RANGE;
 
 // Example: a new table is a table
 //          → True
 ccode A0 is a table
+    answers table
     given value, gives bool
         return A0.tag == DL_TABLE;
