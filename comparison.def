@@ -1,3 +1,4 @@
+use entries
 use numbers
 
 cshared
@@ -25,29 +26,15 @@ cshared
         return true;
     }
 
-ccode A0 >= A1
+// The four orders of two numbers (or two texts): one word for each operator.
+ccode A0 OP A1
+    for OP in >= > <= <
     given int, int, gives bool
-        return A0 >= A1;
+        return A0 OP A1;
+    given float, float, gives bool
+        return A0 OP A1;
     given value, value, gives bool
-        return dl_compare(A0, A1, where) >= 0;
-
-beside ccode A0 > A1
-    given int, int, gives bool
-        return A0 > A1;
-    given value, value, gives bool
-        return dl_compare(A0, A1, where) > 0;
-
-beside ccode A0 <= A1
-    given int, int, gives bool
-        return A0 <= A1;
-    given value, value, gives bool
-        return dl_compare(A0, A1, where) <= 0;
-
-beside ccode A0 < A1
-    given int, int, gives bool
-        return A0 < A1;
-    given value, value, gives bool
-        return dl_compare(A0, A1, where) < 0;
+        return dl_compare(A0, A1, where) OP 0;
 
 // True if A0 and A1 are equal: as numbers when both are numbers.
 beside ccode A0 = A1

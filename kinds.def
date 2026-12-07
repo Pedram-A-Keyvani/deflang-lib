@@ -1,3 +1,4 @@
+use entries
 // What kind a value is. A text with a number in it is still a text.
 
 // Example: 8000 is a whole number

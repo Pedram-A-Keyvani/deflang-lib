@@ -1,3 +1,4 @@
+use entries
 // Tables hold values under names, in the order the names were put in.
 
 ccode a new table

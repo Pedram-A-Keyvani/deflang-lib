@@ -1,3 +1,4 @@
+use entries
 cshared
     /* how many bytes of space start at s, which are not in plain ASCII: 0 for none */
     static size_t dl_space_other(const unsigned char *u, size_t left) {

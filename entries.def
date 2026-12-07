@@ -1,0 +1,149 @@
+// The words a library is written with. The kernel reads only `use` and the four words that
+// declare an entry: `language`, `modifier`, `statement` and `flag`. Every other word of a line,
+// like `def`, `ccode`, `beside` or `cshared`, is declared in a file like this one, and what it
+// does is the C of its hooks. A library, or a program, can declare its own, or leave one out.
+//
+// A file must `use entries` (or declare its own entries) before it writes a word declared here.
+//
+// An entry has these lines under it:
+//
+//   words PATTERN        how a statement or flag is written: `words for A0 in A1`. A0, A1, ...
+//                        take the words in their places; the last takes all that is left.
+//                        Without it, the name is the pattern.
+//   on define in c       a language, modifier or flag: runs when a word is made, before its
+//                        phrase is read. A language first, then the modifiers in front of it
+//                        from the left, then a flag.
+//   on body in c         a language: runs when the lines below a word are known.
+//   on line in c         a statement: runs when its line is read.
+//
+// The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
+//   self->word      the word being made (level, takes, naming, blocks, leftward, does, reads,
+//                   versions), self->before the word made before it
+//   self->phrase    the phrase as written; a hook may change it
+//   self->line      the header, or the statement's line, with the lines below it
+//   self->args[]    what `words` took
+//   self->replace   lines to read in the place of the header or statement
+//   self->program   what the program keeps: words, shared C, its own lines
+
+// ---- languages: a word is defined by a line that starts with its language, then its phrase
+
+// A word whose body is lines of def-lang. A phrase that begins with an argument, like `A0 - A1`,
+// groups from the left: a - b - c is (a - b) - c.
+language def
+    on define in c
+        self->word->does = DEF;
+        self->word->reads = BODY_WORDS;
+        self->word->leftward = true;
+
+// A word whose body is C, once for each kind of values it takes: a `given` line lists one kind
+// for each of A0, A1, ..., then `gives` the kind of value it makes (or several kinds, with `or`
+// between). The C lines below it are the function body, where A0, A1, ... are the arguments.
+language ccode
+    on define in c
+        self->word->does = CCODE;
+        self->word->reads = BODY_VERSIONS;
+        self->word->leftward = true;
+    on body in c
+        static const char *kinds[] = {"value", "int", "float", "text", "list", "table", "range", "bool", "nothing"};
+        Word *word = self->word;
+        for (size_t i = 0; i < word->line->below.length; i++) {
+            Line *line = word->line->below.at[i];
+            Tokens tokens = tokens_of(line, line->text);
+            if (!tokens.length || strcmp(tokens.at[0].text, "given")) fail(line, "a C body is made of `given` lines");
+            Version *version = take(sizeof *version);
+            version->line = line;
+            int t = 1, taken = 0;
+            while (t < tokens.length && strcmp(tokens.at[t].text, "gives")) {
+                const char *kind = tokens.at[t++].text;
+                if (!strcmp(kind, ",")) continue;
+                if (!strcmp(kind, "nothing") && !word->takes) continue;
+                bool known = false;
+                for (int k = 0; k < 6; k++) known |= !strcmp(kind, kinds[k]);
+                if (!known || taken >= word->takes) fail(line, "`given` lists one kind for each of A0, A1, ...");
+                version->given[taken++] = kind;
+            }
+            if (taken != word->takes) fail(line, "`given` lists one kind for each of A0, A1, ...");
+            for (; t < tokens.length; t += 2) { /* gives KIND, or gives KIND or KIND ... */
+                if (t + 1 >= tokens.length || (version->gives && strcmp(tokens.at[t].text, "or"))) fail(line, "`gives` names a kind, or kinds with `or` between");
+                const char *found = NULL;
+                for (size_t k = 0; k < sizeof kinds / sizeof *kinds; k++)
+                    if (!strcmp(tokens.at[t + 1].text, kinds[k])) found = kinds[k];
+                if (!found) fail(line, "unknown kind %s", tokens.at[t + 1].text);
+                push(&version->among, (void *)found);
+                version->gives = version->among.length > 1 ? "value" : found;
+            }
+            if (version->gives && !strcmp(version->gives, "nothing")) version->gives = NULL;
+            push(&word->versions, version);
+        }
+        if (!word->versions.length) fail(word->line, "a C body needs a `given` line");
+
+// ---- the forms of the language that the compiler works out itself, because only a part of a
+// line may run, or a name is set. Each is a language with no body.
+
+// Runs what follows the colon, or the lines below, once for each item, with the item in A0.
+language kernel each
+    on define in c
+        self->word->does = EACH;
+        self->word->naming = true;
+        self->word->blocks = true;
+
+// A0 names a value. A list or table is kept as a copy of its own.
+language kernel set
+    on define in c
+        self->word->does = SET;
+        self->word->naming = true;
+
+// One of two values, and only the one that is chosen runs.
+language kernel choose
+    on define in c
+        self->word->does = CHOOSE;
+
+// Runs what follows the colon, or the lines below, a number of times.
+language kernel repeat
+    on define in c
+        self->word->does = REPEAT;
+        self->word->blocks = true;
+
+// Runs what follows the colon, or the lines below, as long as a question is true.
+language kernel while
+    on define in c
+        self->word->does = WHILE;
+        self->word->blocks = true;
+
+// ---- modifiers: words in front of a language
+
+// The word is on the level of the one defined before it, not looser than it. Of two words on
+// one level, the one with more fixed words wins; later ones lose.
+modifier beside
+    on define in c
+        if (self->before) self->word->level = self->before->level;
+
+// A0 is the name of a variable. The word gets the name as a text, and the name gets what the
+// word gives (`give weight`).
+modifier naming
+    on define in c
+        self->word->naming = true;
+
+// ---- statements: a whole line
+
+// C that every word of the library shares (includes, types, helpers): the lines below it are
+// written at the top of the C file.
+statement cshared
+    on line in c
+        push(&self->program->shared, self->line);
+
+// ---- flags: a line under a header, before its body
+
+// `for NAME in a b c` under a header makes one word for each of a, b and c, with NAME written
+// as that value in the phrase and the body. The first is as written; the others go beside it.
+flag for
+    words for A0 in A1
+    on define in c
+        char *values = copy(self->args[1], strlen(self->args[1]));
+        bool first = true;
+        for (char *value = strtok(values, " "); value; value = strtok(NULL, " ")) {
+            Line *one = hook_substitute(self->line, 1, self->args[0], value);
+            if (!first) one->text = form("beside %s", one->text);
+            first = false;
+            push(&self->replace, one);
+        }
