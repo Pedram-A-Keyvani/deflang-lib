@@ -1,0 +1,76 @@
+use entries
+// How `self` travels between the compiler and the lines that run while compiling.
+// A record is a line: how deep, the name, the kind of value, and the value.
+
+cshared
+    static void dl_escaped(FILE *to, const char *at, size_t length) {
+        for (size_t i = 0; i < length; i++)
+            if (at[i] == '\\') fputs("\\\\", to);
+            else if (at[i] == '\t') fputs("\\t", to);
+            else if (at[i] == '\n') fputs("\\n", to);
+            else fputc(at[i], to);
+    }
+    static size_t dl_unescaped(char *s) {
+        size_t n = 0;
+        for (size_t i = 0; s[i]; i++)
+            s[n++] = s[i] != '\\' ? s[i] : s[++i] == 't' ? '\t' : s[i] == 'n' ? '\n' : s[i];
+        s[n] = 0;
+        return n;
+    }
+    static void dl_record(FILE *to, int depth, const char *name, size_t length, dl_value v) {
+        fprintf(to, "%d\t", depth);
+        dl_escaped(to, name, length);
+        if (v.tag == DL_TABLE) {
+            fputs("\tt\t\n", to);
+            for (size_t i = 0; i < v.as.table->length; i++)
+                dl_record(to, depth + 1, v.as.table->keys[i]->at, v.as.table->keys[i]->length, v.as.table->values[i]);
+        } else if (v.tag == DL_LIST) {
+            fputs("\tl\t\n", to);
+            for (size_t i = 0; i < v.as.list->length; i++) dl_record(to, depth + 1, "", 0, dl_list_at(v.as.list, i));
+        } else if (v.tag == DL_INT) fprintf(to, "\ti\t%lld\n", (long long)v.as.i);
+        else if (v.tag == DL_FLOAT) fprintf(to, "\tf\t%.17g\n", v.as.f);
+        else if (v.tag == DL_BOOL) fprintf(to, "\tb\t%d\n", v.as.i != 0);
+        else if (v.tag == DL_TEXT) { fputs("\ts\t", to); dl_escaped(to, v.as.text->at, v.as.text->length); fputc('\n', to); }
+        else fputs("\tn\t\n", to);
+    }
+
+// `self` as the compiler has it.
+ccode the language as it is
+    given nothing, gives table
+        dl_table all = dl_table_new();
+        dl_value inside[64];
+        const char *path = getenv("DEFLANG_STATE");
+        FILE *from = path ? fopen(path, "rb") : NULL;
+        char *line = NULL;
+        size_t room = 0;
+        while (from && getline(&line, &room, from) > 0) {
+            line[strcspn(line, "\n")] = 0;
+            char *name = strchr(line, '\t'), *kind = name ? strchr(name + 1, '\t') : NULL, *value = kind ? strchr(kind + 1, '\t') : NULL;
+            if (!value) continue;
+            *name++ = 0, *kind++ = 0, *value++ = 0;
+            int depth = atoi(line);
+            if (depth < 0 || depth > 63) continue;
+            size_t named = dl_unescaped(name), length = dl_unescaped(value);
+            dl_value v = *kind == 't' ? dl_of_table(dl_table_new()) : *kind == 'l' ? dl_of_list(dl_list_new())
+                       : *kind == 'i' ? dl_int(atoll(value)) : *kind == 'f' ? dl_float(atof(value)) : *kind == 'b' ? dl_bool(*value == '1')
+                       : *kind == 's' ? dl_of_text(dl_text_new(value, length)) : dl_nothing();
+            inside[depth] = v;
+            if (depth && inside[depth - 1].tag == DL_LIST) dl_list_add(inside[depth - 1].as.list, v);
+            else {
+                dl_text key = dl_text_new(name, named);
+                dl_table_set(depth ? inside[depth - 1].as.table : all, key, v);
+                dl_drop(dl_of_text(key));
+            }
+        }
+        if (from) fclose(from);
+        free(line);
+        return all;
+
+// Gives `self` back to the compiler, which takes what changed.
+ccode tell the compiler A0
+    given table
+        const char *path = getenv("DEFLANG_TOLD");
+        FILE *to = path ? fopen(path, "wb") : NULL;
+        if (!to) dl_error(where, "only the compiler can be told");
+        for (size_t i = 0; i < A0->length; i++) dl_record(to, 0, A0->keys[i]->at, A0->keys[i]->length, A0->values[i]);
+        fclose(to);

@@ -109,6 +109,8 @@ Stop after each step to judge it.
 2. Running def-lang while compiling, `self`, `beside` and the units example. **Done as a first
    version:** the units example and a modifier written in def-lang work. The library's own
    `beside` is still a C hook, because it is used before `core` is loaded.
+   `self` now holds the words, the entries and a developer's own data, and changes to it
+   change the language. The reading order (step 6) and the C of the hooks are not in it.
 3. `machine` and flags in brackets; convert `comparison.def` and `math.def`.
 4. The rest of the library.
 5. `deflang words`, listing every phrase with its file and line, and the editor using it.
