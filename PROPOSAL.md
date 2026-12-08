@@ -233,7 +233,7 @@ Stop after each step to judge it.
 3. Kernel changes reach one step. The riskiest of these. **Done:** keys in `self`, changes to
    words, and the entry words (`def`, `machine`, `beside`, ...), which now need `use languages` and
    its neighbors. Level names are still shared.
-4. `use kernel`.
+4. `use kernel`. **Done:** `kernel.def` replaces `compiler.def`.
 5. `shared`.
 
 Steps 5 and 6 above (`deflang words` and the reading order) are still open; `deflang words`

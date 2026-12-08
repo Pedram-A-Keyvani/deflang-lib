@@ -30,7 +30,7 @@ words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `
 | `text`, `lists` | words of, length of, split by, case; add, remove, sum, largest, average |
 | `random`, `time` | chance and the clock |
 | `kinds`, `formats`, `number-words` | what kind a value is; html and json; numbers in words |
-| `compiler` | what `self` is exchanged through |
+| `kernel` | what the kernel's tables are exchanged through: `use kernel`, `use kernel as NAME` |
 
 Which word binds looser is said by the levels in [levels.def](levels.def), not by the order of
 loading. A file `use`s only what its own bodies and C need. Tests are in `deflang-c/tests`.
