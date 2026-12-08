@@ -1,0 +1,32 @@
+// The levels of the words, loosest first: a line is split by a looser word first. A word is
+// put on one with `[at NAME]`; one that says nothing is on `values`.
+use statements
+
+level setting           // for each, `is`
+level actions           // if ... otherwise, repeat, say, give, wait, fail
+level joining           // text and values next to each other
+level logic             // either, both, not
+level comparisons       // <, =, between, contains
+level putting           // is empty, a new table, put
+level lookups           // at
+level holding           // has, names of
+level defaults          // over
+level rounding          // rounded, numbers from
+level sums              // + -
+level products          // * /
+level powers            // squared, half of
+level measures          // percent of, length of, letter of
+level trimming          // trimmed, starts with, is blank
+level endings           // ends with
+level letters           // letters of, without ... at the end
+level replacing         // with ... replaced by
+level splitting         // split by
+level totals            // upper case, add, count of, sum of
+level places            // #, first of, remove
+level gathering         // joined with, random, time
+level kinds             // is a number, is a list
+level values            // a word that says nothing is here
+level hundreds
+level thousands
+level millions
+level billions

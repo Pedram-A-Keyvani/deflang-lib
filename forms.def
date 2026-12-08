@@ -1,18 +1,20 @@
 use languages
+use flags
+use levels
 
 // What the compiler does itself, because only part of the line may run, or a name is set.
 
 // Runs what follows the colon, or the lines below, once for each item of ITEMS, with the item in ITEM.
-kernel each for each ITEM in ITEMS : BODY
+kernel each[at setting] for each ITEM in ITEMS : BODY
 
 // NAME names the value of VALUE. A list or table is kept as a copy of its own.
-kernel set NAME is VALUE
+kernel set[at setting] NAME is VALUE
 
 // VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs.
-kernel choose VALUE if QUESTION otherwise OTHER
+kernel choose[at actions] VALUE if QUESTION otherwise OTHER
 
 // Runs what follows the colon, or the lines below, COUNT times.
-kernel repeat repeat COUNT times : BODY
+kernel repeat[at actions] repeat COUNT times : BODY
 
 // Runs what follows the colon, or the lines below, as long as QUESTION is true.
-kernel while repeat while QUESTION : BODY
+kernel while[at actions] repeat while QUESTION : BODY

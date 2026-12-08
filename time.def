@@ -1,6 +1,7 @@
 use languages
 use statements
-use random
+use flags
+use levels
 
 // The clock.
 
@@ -10,7 +11,7 @@ cshared
 // The current time, like 14:05.
 // Example: the time
 //          → "14:05", the time now (not checked)
-machine time
+machine[at gathering] time
     given nothing, gives text
         time_t now = time(NULL);
         struct tm local;
@@ -22,7 +23,7 @@ machine time
 // Today's date, like 2026-11-21.
 // Example: today
 //          → "2026-11-21", today's date (not checked)
-machine today
+machine[at gathering] today
     given nothing, gives text
         time_t now = time(NULL);
         struct tm local;

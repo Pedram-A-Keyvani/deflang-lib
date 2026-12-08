@@ -1,12 +1,8 @@
 use languages
-use modifiers
 use statements
 use flags
-use tables
+use levels
 use numbers
-
-// rounded, counting through
-level rounding
 
 // Example: 22.857 rounded to 1 place
 //          → 22.9
@@ -36,7 +32,6 @@ machine[at rounding] numbers from FIRST to LAST
         return dl_range(first.as.i, last.as.i);
 
 
-
 cshared
     static dl_value dl_arithmetic(char operation, dl_value a, dl_value b, const dl_site *where) {
         dl_value x = dl_number(a, where), y = dl_number(b, where);
@@ -52,8 +47,6 @@ cshared
         return dl_tidy(operation == '+' ? p + q : operation == '-' ? p - q : operation == '*' ? p * q : p / q, where);
     }
 
-level sums
-level products
 
 // Whole numbers stay exact; a result too big for 64 bits stops with an error.
 machine[at sums, for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_overflow]] A SIGN B
@@ -76,11 +69,11 @@ machine[at products] A / B
     given value, value, gives int or float
         return dl_arithmetic('/', A, B, where);
 
-def NUMBER squared
+def[at powers] NUMBER squared
     NUMBER * NUMBER
 
-def half of NUMBER
+def[at powers] half of NUMBER
     NUMBER / 2
 
-def PERCENT percent of WHOLE
+def[at measures] PERCENT percent of WHOLE
     PERCENT * WHOLE / 100

@@ -1,7 +1,7 @@
 use languages
-use modifiers
 use statements
 use flags
+use levels
 use logic
 use numbers
 
@@ -30,8 +30,6 @@ cshared
         return true;
     }
 
-// <, =, between, contains
-level comparisons
 
 // The four orders of two numbers (or two texts): one word for each sign.
 machine[at comparisons, for SIGN in [>=, >, <=, <]] A SIGN B

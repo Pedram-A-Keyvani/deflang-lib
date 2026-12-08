@@ -1,5 +1,7 @@
 use languages
 use statements
+use flags
+use levels
 use lists
 use numbers
 
@@ -31,7 +33,7 @@ cshared
 // A random whole number from LOW to HIGH.
 // Example: random number between 1 and 6
 //          → a whole number from 1 to 6, like 4
-machine random number between LOW and HIGH
+machine[at gathering] random number between LOW and HIGH
     given value, value, gives int
         dl_value low = dl_number(LOW, where), high = dl_number(HIGH, where);
         if (low.tag != DL_INT || high.tag != DL_INT) dl_error(where, "a random number is chosen between whole numbers");
@@ -41,5 +43,5 @@ machine random number between LOW and HIGH
 // A random item of a list.
 // Example: random item of ["rock", "paper", "scissors"]
 //          → one of them, like "paper"
-def random item of LIST
+def[at gathering] random item of LIST
     LIST # random number between 1 and count of LIST

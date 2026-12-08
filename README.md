@@ -19,6 +19,7 @@ words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `
 | File | Gives |
 |---|---|
 | `languages`, `modifiers`, `statements`, `flags` | what a library is written with (see [ENTRIES.md](ENTRIES.md)) |
+| `levels` | the levels of the words, loosest first |
 | `forms` | set, choose, each, repeat, while |
 | `console` | say, give, wait |
 | `errors` | stopping with an error |
@@ -31,11 +32,8 @@ words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `
 | `kinds`, `formats`, `number-words` | what kind a value is; html and json; numbers in words |
 | `compiler` | what `self` is exchanged through |
 
-A word loaded earlier is looser, so the files form one chain, from loosest to tightest:
-`forms`, `console`, `errors`, `joined`, `logic`, `comparison`, `phrases`, `tables`, `math`,
-`text`, `lists`, `random`, `time`, `kinds`, `formats`, `number-words`, `compiler`. Using a file
-loads the ones before it, so `use console` is small and `use number-words` brings nearly
-everything. Tests are in `deflang-c/tests`.
+Which word binds looser is said by the levels in [levels.def](levels.def), not by the order of
+loading. A file `use`s only what its own bodies and C need. Tests are in `deflang-c/tests`.
 
 `old/` is the previous library: its words are written in Python, and only the old
 interpreter reads them. What is not yet in the new files (files, web, server, templates,

@@ -12,8 +12,10 @@ modifier looser
     on define in c
         if (self->before) self->word->level = self->before->level - 1;
 
-// The word is tighter than all before it, as a word is without a modifier; it says so.
+// The word is tighter than the one defined before it.
 modifier tighter
+    on define in c
+        if (self->before) self->word->level = self->before->level + 500; /* room for looser ones between */
 
 // A0 is the name of a variable. The word gets the name as a text, and the name gets what the
 // word gives (`give weight`).

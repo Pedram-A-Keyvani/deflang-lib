@@ -1,14 +1,14 @@
 use languages
+use flags
+use levels
 use comparison
+use lists
 
 // Everyday ways to say things.
 
 // x is empty  /  is x empty?
 // Example: [] is empty
 //          → True
-def VALUE is empty
+def[at putting] VALUE is empty
 def VALUE empty
     count of VALUE = 0
-
-// the words used by those above
-use lists

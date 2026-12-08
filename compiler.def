@@ -1,6 +1,9 @@
 use languages
 use statements
-use number-words
+use forms
+use console
+use tables
+use formats
 
 // How `self` travels between the compiler and the lines that run while compiling.
 // A record is a line: how deep, the name, the kind of value, and the value.

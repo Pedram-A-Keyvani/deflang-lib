@@ -1,46 +1,47 @@
 use languages
-use time
+use flags
+use levels
 
 // What kind a value is. A text with a number in it is still a text.
 
 // Example: 8000 is a whole number
 //          → True
-machine VALUE is a whole number
+machine[at kinds] VALUE is a whole number
     answers int
     given value, gives bool
         return VALUE.tag == DL_INT;
 
 // Example: 0.5 is a number
 //          → True
-machine VALUE is a number
+machine[at kinds] VALUE is a number
     answers int or float
     given value, gives bool
         return VALUE.tag == DL_INT || VALUE.tag == DL_FLOAT;
 
 // Example: 1 > 2 is true or false
 //          → True
-machine VALUE is true or false
+machine[at kinds] VALUE is true or false
     answers bool
     given value, gives bool
         return VALUE.tag == DL_BOOL;
 
 // Example: "hi" is a text
 //          → True
-machine VALUE is a text
+machine[at kinds] VALUE is a text
     answers text
     given value, gives bool
         return VALUE.tag == DL_TEXT;
 
 // Example: [1] is a list
 //          → True
-machine VALUE is a list
+machine[at kinds] VALUE is a list
     answers list
     given value, gives bool
         return VALUE.tag == DL_LIST || VALUE.tag == DL_RANGE;
 
 // Example: a new table is a table
 //          → True
-machine VALUE is a table
+machine[at kinds] VALUE is a table
     answers table
     given value, gives bool
         return VALUE.tag == DL_TABLE;

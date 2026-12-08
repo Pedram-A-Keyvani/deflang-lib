@@ -1,6 +1,14 @@
 use languages
 use statements
+use flags
+use levels
+use comparison
+use forms
+use joined
+use lists
+use logic
 use math
+use numbers
 
 cshared
     /* how many bytes of space start at s, which are not in plain ASCII: 0 for none */
@@ -58,7 +66,7 @@ cshared
     }
 
 // The words of a text, split at spaces.
-machine words of TEXT
+machine[at measures] words of TEXT
     given text, gives list
         return dl_words(TEXT);
     given value, gives list
@@ -68,7 +76,7 @@ machine words of TEXT
         return words;
 
 // How many letters a text has.
-machine length of TEXT
+machine[at measures] length of TEXT
     given text, gives int
         int64_t letters = 0;
         for (size_t i = 0; i < TEXT->length; i++) letters += ((unsigned char)TEXT->at[i] & 0xC0) != 0x80;
@@ -100,7 +108,7 @@ cshared
 // The letter at place PLACE of a text.
 // Example: letter 2 of "abc"
 //          → "b"
-machine letter PLACE of TEXT
+machine[at measures] letter PLACE of TEXT
     given value, value, gives text
         dl_text all = dl_shown(TEXT);
         int64_t n = dl_whole(PLACE, where);
@@ -113,7 +121,7 @@ machine letter PLACE of TEXT
 // The part of a text from the letter at place FIRST to the one at place LAST; nothing outside it is asked for.
 // Example: part of "hello" from 2 to 4
 //          → "ell"
-machine part of TEXT from FIRST to LAST
+machine[at measures] part of TEXT from FIRST to LAST
     given value, value, value, gives text
         dl_text all = dl_shown(TEXT);
         int64_t from = dl_whole(FIRST, where), to = dl_whole(LAST, where), last = (int64_t)dl_letters(all);
@@ -127,7 +135,7 @@ machine part of TEXT from FIRST to LAST
 // The place where the text PART first is in the text TEXT, or 0 if it is not in it.
 // Example: position of "lo" in "hello"
 //          → 4
-machine position of PART in TEXT
+machine[at measures] position of PART in TEXT
     given value, value, gives int
         dl_text needle = dl_shown(PART), all = dl_shown(TEXT);
         const char *found = needle->length ? memmem(all->at, all->length, needle->at, needle->length) : all->at;
@@ -142,7 +150,7 @@ machine position of PART in TEXT
 // The number of a letter, as Unicode gives it.
 // Example: code of "a"
 //          → 97
-machine code of LETTER
+machine[at measures] code of LETTER
     given value, gives int
         dl_text one = dl_shown(LETTER);
         if (dl_letters(one) != 1) dl_error(where, "only one letter has a code");
@@ -156,7 +164,7 @@ machine code of LETTER
 // The letter that has the number CODE.
 // Example: letter with code 97
 //          → "a"
-machine letter with code CODE
+machine[at measures] letter with code CODE
     given value, gives text
         int64_t code = dl_whole(CODE, where);
         if (code < 1 || code > 0x10FFFF) dl_error(where, "no letter has the code %lld", (long long)code);
@@ -172,13 +180,13 @@ machine letter with code CODE
 // True if LETTER is one space, tab or line break.
 // Example: " " is blank
 //          → True
-def LETTER is blank
+def[at trimming] LETTER is blank
     either code of LETTER = 32 or both code of LETTER >= 9 and code of LETTER <= 13
 
 // The text TEXT without the spaces around it.
 // Example: "  hi " trimmed
 //          → "hi"
-def TEXT trimmed
+def[at trimming] TEXT trimmed
     first is 1
     last is length of TEXT
     repeat while ((letter first of TEXT) is blank) if first <= last otherwise false
@@ -188,27 +196,25 @@ def TEXT trimmed
     part of TEXT from first to last
 
 
-
 // True if the text TEXT starts with START.
 // Example: "/admin/users" starts with "/admin/"
 //          → True
-def TEXT starts with START
+def[at trimming] TEXT starts with START
     position of START in (part of TEXT from 1 to length of START) = 1
 
 // True if the text TEXT ends with ENDING.
 // Example: "/admin/" ends with "/"
 //          → True
-def TEXT ends with ENDING
+def[at endings] TEXT ends with ENDING
     size is length of TEXT
     n is length of ENDING
     both size >= n and position of ENDING in (part of TEXT from (size - n + 1) to size) = 1
 
 
-
 // The text TEXT without ENDING at its end, as often as it is there.
 // Example: "/admin//" without "/" at the end
 //          → "/admin"
-def TEXT without ENDING at the end
+def[at letters] TEXT without ENDING at the end
     rest is "" TEXT
     repeat while both length of ENDING > 0 and rest ends with ENDING
         rest is part of rest from 1 to (length of rest - length of ENDING)
@@ -217,7 +223,7 @@ def TEXT without ENDING at the end
 // The letters of a text, one by one.
 // Example: letters of "abc"
 //          → ["a", "b", "c"]
-machine letters of TEXT
+machine[at letters] letters of TEXT
     given value, gives list
         dl_text all = dl_shown(TEXT);
         dl_list letters = dl_list_new();
@@ -233,7 +239,7 @@ machine letters of TEXT
 // has no way to add to a text without copying it.
 // Example: "a-b-c" with "-" replaced by "+"
 //          → "a+b+c"
-machine TEXT with OLD replaced by NEW
+machine[at replacing] TEXT with OLD replaced by NEW
     given value, value, value, gives text
         dl_text all = dl_shown(TEXT), old = dl_shown(OLD), by = dl_shown(NEW);
         char *data = dl_allocate(NULL, 1, 1);
@@ -255,7 +261,7 @@ machine TEXT with OLD replaced by NEW
 // The parts of the text TEXT between each SEPARATOR, without the spaces around them.
 // Example: "visits, time" split by ","
 //          → ["visits", "time"]
-machine TEXT split by SEPARATOR
+machine[at splitting] TEXT split by SEPARATOR
     given value, value, gives list
         dl_text all = dl_shown(TEXT), by = dl_shown(SEPARATOR);
         if (!by->length) dl_error(where, "a text cannot be split by nothing");
@@ -275,7 +281,7 @@ machine TEXT split by SEPARATOR
 // The text in capital letters (English letters only).
 // Example: "hi" in upper case
 //          → "HI"
-def TEXT in upper case
+def[at totals] TEXT in upper case
     done is []
     for each c in letters of TEXT
         n is code of c
@@ -285,7 +291,7 @@ def TEXT in upper case
 // The text in small letters (English letters only).
 // Example: "HI" in lower case
 //          → "hi"
-def TEXT in lower case
+def[at totals] TEXT in lower case
     done is []
     for each c in letters of TEXT
         n is code of c

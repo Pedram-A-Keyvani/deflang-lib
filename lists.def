@@ -1,13 +1,20 @@
 use languages
-use text
+use flags
+use levels
+use comparison
+use errors
+use forms
+use joined
+use logic
+use math
 use numbers
 
 // Adds ITEM to the end of the list LIST.
-machine add ITEM to LIST
+machine[at totals] add ITEM to LIST
     given value, list
         dl_list_add(LIST, dl_kept(dl_keep(ITEM)));
 
-machine count of ITEMS
+machine[at totals] count of ITEMS
     given list, gives int
         return ITEMS->length;
     given table, gives int
@@ -20,7 +27,7 @@ machine count of ITEMS
 // Adds up the numbers in a list.
 // Example: sum of [1, 2, 3]
 //          → 6
-machine sum of NUMBERS
+machine[at totals] sum of NUMBERS
     given list, gives int or float
         if (NUMBERS->kind == DL_INT) { /* the list holds whole numbers only */
             int64_t total = 0;
@@ -32,7 +39,7 @@ machine sum of NUMBERS
         for (size_t i = 0; i < NUMBERS->length; i++) total = dl_arithmetic('+', total, dl_list_at(NUMBERS, i), where);
         return total;
 
-machine largest of NUMBERS
+machine[at totals] largest of NUMBERS
     given list, gives int or float
         if (!NUMBERS->length) dl_error(where, "an empty list has no largest number");
         if (NUMBERS->kind == DL_INT) { /* the list holds whole numbers only */
@@ -47,13 +54,10 @@ machine largest of NUMBERS
         return dl_number(dl_list_at(NUMBERS, best), where);
 
 
-
-
-
 // The item at position PLACE of a list, counting from 1.
 // Example: [10, 20] # 2
 //          → 20
-machine LIST # PLACE
+machine[at places] LIST # PLACE
 machine LIST No. PLACE
     given list, value, gives value
         dl_value n = dl_number(PLACE, where);
@@ -62,27 +66,26 @@ machine LIST No. PLACE
         return dl_keep(dl_list_at(LIST, (size_t)n.as.i - 1));
 
 
-
 // The average of the numbers in a list.
 // Example: average of [2, 4, 9]
 //          → 5
-def average of NUMBERS
+def[at places] average of NUMBERS
     sum of NUMBERS / count of NUMBERS
 
 // The first item of a list.
 // Example: first of [3, 9, 2]
 //          → 3
-def first of LIST
+def[at places] first of LIST
     LIST # 1
 
 // The last item of a list.
 // Example: last of [3, 9, 2]
 //          → 2
-def last of LIST
+def[at places] last of LIST
     LIST # count of LIST
 
 // Removes the item at place PLACE of the list LIST.
-machine remove item PLACE of LIST
+machine[at places] remove item PLACE of LIST
     given value, list
         dl_value place = dl_number(PLACE, where);
         if (place.tag != DL_INT || place.as.i < 1 || (uint64_t)place.as.i > LIST->length) dl_error(where, "there is no item to remove there");
@@ -96,7 +99,7 @@ machine remove item PLACE of LIST
 // Removes ITEM from the list LIST; an error if it isn't there.
 // Example: remove "milk" from list
 //          → list is ["eggs"], when it was ["milk", "eggs"]
-def remove ITEM from LIST
+def[at places] remove ITEM from LIST
     n is 1
     repeat while (not (LIST # n = ITEM)) if n <= count of LIST otherwise false
         n is n + 1
@@ -107,7 +110,7 @@ def remove ITEM from LIST
 // The smallest number in a list.
 // Example: smallest of [3, 9, 2]
 //          → 2
-def smallest of NUMBERS
+def[at places] smallest of NUMBERS
     best is NUMBERS # 1
     for each n in NUMBERS : best is n if n < best otherwise best
     best
@@ -116,7 +119,7 @@ def smallest of NUMBERS
 // def-lang has no way to add to a text without copying it.
 // Example: ["milk", "eggs"] joined with ", "
 //          → "milk, eggs"
-machine ITEMS joined with BETWEEN
+machine[at gathering] ITEMS joined with BETWEEN
     given list, value, gives text
         dl_text between = dl_shown(BETWEEN);
         dl_text *shown = dl_allocate(NULL, ITEMS->length ? ITEMS->length : 1, sizeof *shown);
