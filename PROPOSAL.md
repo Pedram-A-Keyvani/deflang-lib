@@ -241,3 +241,5 @@ Stop after each step to judge it.
 
 Steps 5 and 6 above (`deflang words` and the reading order) are still open; `deflang words`
 is best done after step 2.
+
+`deflang words` is **done**: `deflang words FILE` lists what the file sees, and the editor asks it.
