@@ -36,3 +36,13 @@ flag for
             if (self->replace.length) made->text = form("beside %s", made->text);
             push(&self->replace, made);
         }
+
+// `[at sums]` after a language: the word is on that level. Words on one level group from the left.
+flag at
+    words at A0
+    on define in c
+        for (size_t i = 0; i < self->program->levels.length; i++) {
+            Level *level = self->program->levels.at[i];
+            if (!strcmp(level->name, self->args[0])) { self->word->level = level->number; return; }
+        }
+        fail(self->line, "there is no level `%s`", self->args[0]);

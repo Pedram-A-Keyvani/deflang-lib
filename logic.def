@@ -1,33 +1,38 @@
 use languages
 use joined
+use statements
+use flags
+
+// either, both, not, true, false
+level logic
 
 // Example: either 1 > 2 or 3 > 2
 //          → True
-machine either QUESTION or OTHER
+machine[at logic] either QUESTION or OTHER
     answers or
     given value, value, gives bool
         return dl_truth(QUESTION) || dl_truth(OTHER);
 
 // Example: both 1 < 2 and 3 > 2
 //          → True
-machine both QUESTION and OTHER
+machine[at logic] both QUESTION and OTHER
     answers and
     given value, value, gives bool
         return dl_truth(QUESTION) && dl_truth(OTHER);
 
 // Example: not 1 > 2
 //          → True
-machine not QUESTION
+machine[at logic] not QUESTION
     answers not
     given value, gives bool
         return !dl_truth(QUESTION);
 
 // Example: true
 //          → True
-machine true
+machine[at logic] true
     given nothing, gives bool
         return true;
 
-machine false
+machine[at logic] false
     given nothing, gives bool
         return false;

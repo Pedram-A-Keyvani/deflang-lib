@@ -5,9 +5,12 @@ use flags
 use tables
 use numbers
 
+// rounded, counting through
+level rounding
+
 // Example: 22.857 rounded to 1 place
 //          → 22.9
-machine NUMBER rounded to PLACES places
+machine[at rounding] NUMBER rounded to PLACES places
 machine NUMBER rounded to PLACES place
     given value, value, gives int or float
         double f = dl_real(NUMBER, where);
@@ -17,14 +20,14 @@ machine NUMBER rounded to PLACES place
         snprintf(written, sizeof written, "%.*f", (int)places.as.i, f);
         return dl_tidy(strtod(written, NULL), where);
 
-beside machine NUMBER rounded
+machine[at rounding] NUMBER rounded
     given int, gives int
         return NUMBER;
     given value, gives int or float
         return dl_tidy(rint(dl_real(NUMBER, where)), where);
 
 // The whole numbers from FIRST to LAST, counting down if LAST is smaller.
-machine numbers from FIRST to LAST
+machine[at rounding] numbers from FIRST to LAST
     given int, int, gives range
         return dl_range(FIRST, LAST);
     given value, value, gives range
@@ -49,8 +52,11 @@ cshared
         return dl_tidy(operation == '+' ? p + q : operation == '-' ? p - q : operation == '*' ? p * q : p / q, where);
     }
 
+level sums
+level products
+
 // Whole numbers stay exact; a result too big for 64 bits stops with an error.
-machine[for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_overflow]] A SIGN B
+machine[at sums, for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_overflow]] A SIGN B
     given int, int, gives int
         int64_t r;
         if (CHECK(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
@@ -58,7 +64,7 @@ machine[for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_overflow]] 
     given value, value, gives int or float
         return dl_arithmetic('SIGN', A, B, where);
 
-machine A * B
+machine[at products] A * B
     given int, int, gives int
         int64_t r;
         if (__builtin_mul_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
@@ -66,7 +72,7 @@ machine A * B
     given value, value, gives int or float
         return dl_arithmetic('*', A, B, where);
 
-beside machine A / B
+machine[at products] A / B
     given value, value, gives int or float
         return dl_arithmetic('/', A, B, where);
 
