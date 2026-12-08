@@ -228,7 +228,8 @@ Stop after each step to judge it.
 
 1. Named levels, replacing the chain of `use` lines. **Done:** `levels.def`, with 26 levels, which
    keeps the readings the library had.
-2. Words reach one step.
+2. Words reach one step. **Done.** The words a library is written with (`def`, `machine`) and level
+   names are still shared by every file.
 3. Kernel changes reach one step. The riskiest of these.
 4. `use kernel`.
 5. `shared`.
