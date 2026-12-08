@@ -234,7 +234,10 @@ Stop after each step to judge it.
    words, and the entry words (`def`, `machine`, `beside`, ...), which now need `use languages` and
    its neighbors. Level names are still shared.
 4. `use kernel`. **Done:** `kernel.def` replaces `compiler.def`.
-5. `shared`.
+5. `shared`. **Done.** Another file takes a shared name only with `use NAME from FILE` or
+   `use NAME as OTHER from FILE`. Measured against an ordinary variable: no difference for a loop over a
+   number or reads of a list; a word that updates a shared number took 57 ms against 51 ms for
+   100 million calls.
 
 Steps 5 and 6 above (`deflang words` and the reading order) are still open; `deflang words`
 is best done after step 2.
