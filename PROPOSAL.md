@@ -122,3 +122,115 @@ Stop after each step to judge it.
 - `self[...]`, not `self's`.
 - Capitals mark arguments.
 - `machine` for C words, with flags in brackets, as in the example above.
+
+---
+
+# Next: libraries that reach one step
+
+Added 2026-12-08. Not implemented.
+
+## How far a `use` reaches
+
+> A file gets what the files it `use`s define or change themselves, not what they borrowed.
+> Nothing goes the other way.
+
+`main.def` uses `shapes.def`, which uses `math.def`:
+
+| | `shapes.def` | `main.def` |
+|---|---|---|
+| What `math` brings (words, levels, kernel changes) | yes | no |
+| What `shapes` defines or changes itself | yes | yes |
+
+- A library's lines are read with the library's own words, whatever its user loads.
+- A word that runs while compiling also sees the kernel of the line that uses it, so a user
+  can add a `mile` to a library of units.
+- A missing word says what to write: `` `*` is in math: write `use math` ``.
+- Two used files setting one kernel key differently is an error naming both.
+
+## Named levels
+
+Precedence comes from load order today, which forces each library file to `use` the one before
+it. Instead, a word says what level it is on:
+
+```
+// levels.def: loosest first
+level actions        // say, give
+level choices        // if ... otherwise
+level logic          // either, both, not
+level comparisons    // <, =, contains
+level sums
+level products
+level values         // a word that says nothing is here
+```
+
+```
+machine[at sums] A + B
+machine[at products] A * B
+
+level powers tighter than products
+def[at powers] BASE to the TIMES
+```
+
+- Words on one level group from the left; the one with more fixed words wins.
+- Two words that could read a line equally well are an error, not "the later one loses".
+- Level names are shared by every file. A line that depends on the order of two levels nobody
+  has ordered is an error.
+- `level` is a statement and `at` a flag, both written in the library.
+
+The seven levels are a first guess; converting the library will show what it needs.
+
+## `use kernel`
+
+A file reaches the kernel only if it asks to, and says what it calls it:
+
+```
+use kernel as self
+self["units"]["km"] is 1000
+```
+
+```
+use kernel
+kernel["units"]["km"] is 1000
+```
+
+- The kernel reads `use` itself; `kernel` is a name it recognizes.
+- There is no default name, so the top of a file shows whether it changes the language.
+- It replaces `use compiler`.
+- The name is the file's own: it can differ between files, and a library's `use kernel` does
+  not give its users the name. `kernel` stays free as a variable's name.
+
+## `shared` variables
+
+Local data is an ordinary variable. For data that words share while the app runs:
+
+```
+shared units is a new table
+```
+
+What is fixed when the program is written belongs in the kernel: it is looked up while
+compiling and costs the app nothing. What changes while the app runs belongs in a variable.
+
+## Speed
+
+Reach, levels and the kernel's name are settled while compiling, so the app should not change;
+check that the generated C stays the same. Measure `shared` against a local variable once it
+exists.
+
+## Decided
+
+- Nothing is visible in a file without `use`, including the `forms` words (set, loops,
+  `if ... otherwise`).
+- `use kernel`, not `kernel is NAME`.
+
+## Order of work
+
+Stop after each step to judge it.
+
+1. Named levels, replacing the chain of `use` lines. `math`, `comparison` and `logic` first.
+2. Words reach one step.
+3. Kernel changes reach one step. The riskiest of these.
+4. `use kernel`.
+5. `shared`.
+
+Steps 5 and 6 above (`deflang words` and the reading order) are still open; `deflang words`
+is best done after step 2.
