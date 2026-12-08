@@ -1,7 +1,6 @@
 use languages
 use statements
 use flags
-use levels
 
 // Text and values next to each other join into one text.
 
@@ -23,14 +22,14 @@ cshared
 
 // Example: "x = " 2 " here"
 //          → "x = 2 here"
-machine[at joining] LEFT "MIDDLE" RIGHT
+machine[level 1] LEFT "MIDDLE" RIGHT
     given value, text, value, gives text
         return dl_joined(3, (dl_value[]){LEFT, dl_of_text(MIDDLE), RIGHT});
 
-machine[at joining] "TEXT" VALUE
+machine[level 1] "TEXT" VALUE
     given text, value, gives text
         return dl_joined(2, (dl_value[]){dl_of_text(TEXT), VALUE});
 
-machine[at joining] VALUE "TEXT"
+machine[level 1] VALUE "TEXT"
     given value, text, gives text
         return dl_joined(2, (dl_value[]){VALUE, dl_of_text(TEXT)});

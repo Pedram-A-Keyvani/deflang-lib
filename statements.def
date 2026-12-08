@@ -7,40 +7,6 @@ statement cshared
     on line in c
         push(&self->program->shared, self->line);
 
-// `level sums` names a level, tighter than every word and level so far. `level powers tighter
-// than products` and `level half looser than sums` put one beside another. A word is put on a
-// level with `[at NAME]`.
-statement level
-    words level A0
-    on line in c
-        char *said = copy(self->args[0], strlen(self->args[0])), *rest;
-        char *word[5] = {0};
-        int count = 0;
-        for (char *one = strtok_r(said, " ", &rest); one && count < 5; one = strtok_r(NULL, " ", &rest)) word[count++] = one;
-        bool placed = count == 4 && !strcmp(word[2], "than") && (!strcmp(word[1], "tighter") || !strcmp(word[1], "looser"));
-        if (count != 1 && !placed) { self->declined = true; return; } /* `level is 3` sets a name */
-        List *levels = &self->program->levels;
-        Level *other = NULL;
-        for (size_t i = 0; i < levels->length; i++) {
-            Level *level = levels->at[i];
-            if (!strcmp(level->name, word[0])) fail(self->line, "there is a level `%s` already", word[0]);
-            if (placed && !strcmp(level->name, word[3])) other = level;
-        }
-        if (placed && !other) fail(self->line, "there is no level `%s`", word[3]);
-        Level *level = take(sizeof *level);
-        level->name = word[0];
-        if (!placed) level->number = self->program->highest += 1000;
-        else { /* halfway to the next one in use on that side */
-            int side = !strcmp(word[1], "tighter") ? 1 : -1, next = other->number + side * 1000;
-            for (size_t i = 0; i < self->program->words.length + levels->length; i++) {
-                int used = i < levels->length ? ((Level *)levels->at[i])->number : ((Word *)self->program->words.at[i - levels->length])->level;
-                if (side * (used - other->number) > 0 && side * (used - next) < 0) next = used;
-            }
-            level->number = other->number + (next - other->number) / 2;
-            if (level->number == other->number) fail(self->line, "there is no room left beside `%s`", word[3]);
-        }
-        push(levels, level);
-
 // `shared total is 0` makes a name that words share while the app runs. The words of this file
 // read and set that one `total`; another file takes it with `use total from FILE`, or under its
 // own name with `use total as OTHER from FILE`. The line runs where it is written in a program,

@@ -1,6 +1,5 @@
 use languages
 use flags
-use levels
 use comparison
 use lists
 
@@ -9,6 +8,6 @@ use lists
 // x is empty  /  is x empty?
 // Example: [] is empty
 //          → True
-def[at putting] VALUE is empty
+def[level 2] VALUE is empty
 def VALUE empty
     count of VALUE = 0

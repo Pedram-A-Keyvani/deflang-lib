@@ -1,34 +1,33 @@
 use languages
 use flags
-use levels
 
 // Example: either 1 > 2 or 3 > 2
 //          → True
-machine[at logic] either QUESTION or OTHER
+machine[level 1] either QUESTION or OTHER
     answers or
     given value, value, gives bool
         return dl_truth(QUESTION) || dl_truth(OTHER);
 
 // Example: both 1 < 2 and 3 > 2
 //          → True
-machine[at logic] both QUESTION and OTHER
+machine[level 1] both QUESTION and OTHER
     answers and
     given value, value, gives bool
         return dl_truth(QUESTION) && dl_truth(OTHER);
 
 // Example: not 1 > 2
 //          → True
-machine[at logic] not QUESTION
+machine[level 1] not QUESTION
     answers not
     given value, gives bool
         return !dl_truth(QUESTION);
 
 // Example: true
 //          → True
-machine[at logic] true
+machine true
     given nothing, gives bool
         return true;
 
-machine[at logic] false
+machine false
     given nothing, gives bool
         return false;

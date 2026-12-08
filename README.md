@@ -1,7 +1,7 @@
 # deflang-lib
 
 The words of [deflang](../deflang-c): one file for each subject, and a program
-`use`s the ones it needs. `languages.def`, `modifiers.def`, `statements.def` and `flags.def` declare the words a library is written with (`def`, `machine`, `beside`,
+`use`s the ones it needs. `languages.def`, `modifiers.def`, `statements.def` and `flags.def` declare the words a library is written with (`def`, `machine`, `naming`,
 `cshared`, ...), each with the C of its hooks; the kernel knows only `use` and the four words that declare them, and five
 forms it works out itself (`forms.def` gives them their phrases). Everything else is here.
 
@@ -19,7 +19,6 @@ words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `
 | File | Gives |
 |---|---|
 | `languages`, `modifiers`, `statements`, `flags` | what a library is written with (see [ENTRIES.md](ENTRIES.md)) |
-| `levels` | the levels of the words, loosest first |
 | `forms` | set, choose, each, repeat, while |
 | `console` | say, give, wait |
 | `errors` | stopping with an error |
@@ -32,8 +31,8 @@ words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `
 | `kinds`, `formats`, `number-words` | what kind a value is; html and json; numbers in words |
 | `kernel` | what the kernel's tables are exchanged through: `use kernel`, `use kernel as NAME` |
 
-Which word binds looser is said by the levels in [levels.def](levels.def), not by the order of
-loading. A file `use`s only what its own bodies and C need. Tests are in `deflang-c/tests`.
+Which word splits a line first is said by its `[level N]` (see [flags.def](flags.def)), not by
+the order of loading. A file `use`s only what its own bodies and C need. Tests are in `deflang-c/tests`.
 
 `old/` is the previous library: its words are written in Python, and only the old
 interpreter reads them. What is not yet in the new files (files, web, server, templates,

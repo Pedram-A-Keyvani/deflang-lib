@@ -1,4 +1,3 @@
-use levels
 
 // A word is defined by a line that starts with its language, then its phrase. The last five are
 // the forms the compiler works out itself, because only a part of a line may run, or a name is set.

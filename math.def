@@ -1,12 +1,11 @@
 use languages
 use statements
 use flags
-use levels
 use numbers
 
 // Example: 22.857 rounded to 1 place
 //          → 22.9
-machine[at rounding] NUMBER rounded to PLACES places
+machine[level 2] NUMBER rounded to PLACES places
 machine NUMBER rounded to PLACES place
     given value, value, gives int or float
         double f = dl_real(NUMBER, where);
@@ -16,14 +15,14 @@ machine NUMBER rounded to PLACES place
         snprintf(written, sizeof written, "%.*f", (int)places.as.i, f);
         return dl_tidy(strtod(written, NULL), where);
 
-machine[at rounding] NUMBER rounded
+machine[level 2] NUMBER rounded
     given int, gives int
         return NUMBER;
     given value, gives int or float
         return dl_tidy(rint(dl_real(NUMBER, where)), where);
 
 // The whole numbers from FIRST to LAST, counting down if LAST is smaller.
-machine[at rounding] numbers from FIRST to LAST
+machine[level 2] numbers from FIRST to LAST
     given int, int, gives range
         return dl_range(FIRST, LAST);
     given value, value, gives range
@@ -49,7 +48,7 @@ cshared
 
 
 // Whole numbers stay exact; a result too big for 64 bits stops with an error.
-machine[at sums, for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_overflow]] A SIGN B
+machine[level 3, for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_overflow]] A SIGN B
     given int, int, gives int
         int64_t r;
         if (CHECK(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
@@ -57,7 +56,7 @@ machine[at sums, for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_ov
     given value, value, gives int or float
         return dl_arithmetic('SIGN', A, B, where);
 
-machine[at products] A * B
+machine[level 4] A * B
     given int, int, gives int
         int64_t r;
         if (__builtin_mul_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
@@ -65,15 +64,15 @@ machine[at products] A * B
     given value, value, gives int or float
         return dl_arithmetic('*', A, B, where);
 
-machine[at products] A / B
+machine[level 4] A / B
     given value, value, gives int or float
         return dl_arithmetic('/', A, B, where);
 
-def[at powers] NUMBER squared
+def NUMBER squared
     NUMBER * NUMBER
 
-def[at powers] half of NUMBER
+def half of NUMBER
     NUMBER / 2
 
-def[at measures] PERCENT percent of WHOLE
+def PERCENT percent of WHOLE
     PERCENT * WHOLE / 100

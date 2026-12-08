@@ -1,20 +1,19 @@
 use languages
 use modifiers
 use flags
-use levels
 use numbers
 
 // Talking with the person who runs the program.
 
 // Prints a value.
 // Example: say "Hello world!"
-machine[at actions] say VALUE
+machine[level 1] say VALUE
     given value
         dl_print(VALUE);
 
 // Asks for a value and gives it the name NAME.
 // Example: give weight
-naming machine[at actions] give NAME
+naming machine[level 1] give NAME
     given text, gives int or float or text
         printf("   %.*s? ", (int)NAME->length, NAME->at);
         if (fflush(stdout)) exit(1);
@@ -36,7 +35,7 @@ naming machine[at actions] give NAME
 
 // Waits until the person has pressed enter COUNT times.
 // Example: wait 2 times
-machine[at actions] wait COUNT times
+machine[level 1] wait COUNT times
 machine wait COUNT
     given value
         dl_value n = dl_number(COUNT, where);

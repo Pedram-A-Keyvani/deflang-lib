@@ -149,6 +149,9 @@ Added 2026-12-08. Not implemented.
 
 ## Named levels
 
+**Replaced** by numbered levels, `[level N]`: `levels.def`, the `level` statement and `beside`,
+`looser` and `tighter` are gone. See the compiler's README. The rest of this section is history.
+
 Precedence comes from load order today, which forces each library file to `use` the one before
 it. Instead, a word says what level it is on:
 

@@ -1,6 +1,5 @@
 use languages
 use flags
-use levels
 use math
 
 // Numbers written in words: twenty one, one hundred and five, two thousand twenty six.
@@ -81,23 +80,23 @@ def ninety UNITS
     90 + UNITS
 
 // one hundred and five
-def[at hundreds] COUNT hundred
+def[level 8] COUNT hundred
     COUNT * 100
-def[at hundreds] COUNT hundred and REST
+def[level 8] COUNT hundred and REST
 def COUNT hundred REST
     COUNT * 100 + REST
 
 // two thousand twenty six
-def[at thousands] COUNT thousand
+def[level 7] COUNT thousand
     COUNT * 1000
-def[at thousands] COUNT thousand and REST
+def[level 7] COUNT thousand and REST
 def COUNT thousand REST
     COUNT * 1000 + REST
-def[at millions] COUNT million
+def[level 6] COUNT million
     COUNT * 1000000
-def[at millions] COUNT million REST
+def[level 6] COUNT million REST
     COUNT * 1000000 + REST
-def[at billions] COUNT billion
+def[level 5] COUNT billion
     COUNT * 1000000000
-def[at billions] COUNT billion REST
+def[level 5] COUNT billion REST
     COUNT * 1000000000 + REST

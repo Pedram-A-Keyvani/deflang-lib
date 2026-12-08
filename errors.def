@@ -1,13 +1,12 @@
 use languages
 use flags
-use levels
 
 // Stopping.
 
 // Stops the program with the message MESSAGE, a value like any other: "port " port " is taken".
 // Example: fail with "no " 1 + 1
 //          → error: no 2
-machine[at actions] fail with MESSAGE
+machine[level 1] fail with MESSAGE
     given value
         dl_text shown = dl_shown(MESSAGE);
         char message[400];
