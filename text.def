@@ -25,42 +25,71 @@ cshared
         if (__builtin_expect(c < 0x80, 1)) return c == ' ' || (c >= 9 && c <= 13) || (c >= 28 && c <= 31);
         return dl_space_other((const unsigned char *)s, left);
     }
+    /* the first 8 bytes of the n bytes at s, or all n of them with zeros after; `left` can be read */
+    static inline uint64_t dl_eight(const char *s, size_t n, size_t left) {
+        uint64_t v = 0;
+        if (__builtin_expect(left >= 8, 1)) {
+            memcpy(&v, s, 8);
+            if (n < 8) v &= __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ ? (UINT64_C(1) << 8 * n) - 1 : ~(~UINT64_C(0) >> 8 * n);
+        } else memcpy(&v, s, n < left ? n : left);
+        return v;
+    }
+    /* where the word that starts at `at` ends. Eight bytes are passed at once while none of them
+     * can start a space: only a byte up to ' ' or past ASCII can. */
+    static inline size_t dl_word_end(const char *s, size_t at, size_t length) {
+        const uint64_t ones = UINT64_C(0x0101010101010101), highs = ones << 7;
+        while (at < length) {
+            if (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ && at + 8 <= length) {
+                uint64_t v;
+                memcpy(&v, s + at, 8);
+                uint64_t may = (((v - ones * 0x21) & ~v) | v) & highs;
+                if (!may) { at += 8; continue; }
+                at += __builtin_ctzll(may) >> 3; /* the first such byte */
+            }
+            if (dl_space(s + at, length - at)) break;
+            at++;
+        }
+        return at;
+    }
+    static inline uint64_t dl_word_hash(const char *s, size_t length, uint64_t first, size_t left) {
+        uint64_t h = (first ^ length) * UINT64_C(0x9E3779B97F4A7C15);
+        for (size_t i = 8; i < length; i += 8) h = (h ^ (h >> 29) ^ dl_eight(s + i, length - i, left - i)) * UINT64_C(0x9E3779B97F4A7C15);
+        return h ^ (h >> 32);
+    }
     /* Equal words share one text, so a long text of few different words costs little. */
     static dl_list dl_words(dl_text t) {
         dl_list words = dl_list_new();
-        dl_text *known = NULL;
+        struct known { uint64_t hash, first; dl_text text; } *known = NULL;
         size_t room = 0, used = 0;
         for (size_t at = 0;;) {
             size_t n;
             while (at < t->length && (n = dl_space(t->at + at, t->length - at))) at += n;
             size_t from = at;
-            uint64_t h = 14695981039346656037u;
-            for (unsigned char c; at < t->length && !dl_space(t->at + at, t->length - at); at++)
-                c = (unsigned char)t->at[at], h = (h ^ c) * 1099511628211u;
+            at = dl_word_end(t->at, at, t->length);
             if (at == from) {
-                for (size_t i = 0; i < room; i++) if (known[i]) dl_drop(dl_of_text(known[i]));
+                for (size_t i = 0; i < room; i++) if (known[i].text) dl_drop(dl_of_text(known[i].text));
                 free(known);
                 return words;
             }
-            size_t length = at - from;
+            size_t length = at - from, left = t->length - from;
             if (used * 2 >= room) { /* grow */
                 size_t more = room ? room * 2 : 64;
-                dl_text *bigger = calloc(more, sizeof *bigger);
+                struct known *bigger = calloc(more, sizeof *bigger);
                 if (!bigger) dl_error(NULL, "out of memory");
-                for (size_t i = 0; i < room; i++) if (known[i]) {
-                    uint64_t g = 14695981039346656037u;
-                    for (size_t k = 0; k < known[i]->length; k++) g = (g ^ (unsigned char)known[i]->at[k]) * 1099511628211u;
-                    size_t j = g & (more - 1);
-                    while (bigger[j]) j = (j + 1) & (more - 1);
+                for (size_t i = 0; i < room; i++) if (known[i].text) {
+                    size_t j = known[i].hash & (more - 1);
+                    while (bigger[j].text) j = (j + 1) & (more - 1);
                     bigger[j] = known[i];
                 }
                 free(known), known = bigger, room = more;
             }
-            size_t i = h & (room - 1);
-            while (known[i] && !(known[i]->length == length && !memcmp(known[i]->at, t->at + from, length))) i = (i + 1) & (room - 1);
-            if (!known[i]) known[i] = dl_text_part(t, from, length), used++;
-            known[i]->count++; /* one for the list */
-            dl_list_add(words, dl_of_text(known[i]));
+            uint64_t first = dl_eight(t->at + from, length, left), hash = dl_word_hash(t->at + from, length, first, left);
+            size_t i = hash & (room - 1);
+            for (; known[i].text; i = (i + 1) & (room - 1)) /* a word of up to 8 bytes is its `first` */
+                if (known[i].first == first && known[i].text->length == length && (length <= 8 || !memcmp(known[i].text->at + 8, t->at + from + 8, length - 8))) break;
+            if (!known[i].text) known[i] = (struct known){hash, first, dl_text_part(t, from, length)}, used++;
+            known[i].text->count++; /* one for the list */
+            dl_list_add(words, dl_of_text(known[i].text));
         }
     }
 
