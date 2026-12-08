@@ -20,7 +20,7 @@ cshared
 // A text as JSON writes it, in quotes: letters outside ASCII as \uXXXX.
 // Example: json text of "é"
 //          → "\"\\u00e9\""
-machine[at kinds] json text of VALUE
+machine json text of VALUE
     given value, gives text
         dl_text shown = dl_shown(VALUE);
         char *data = NULL, number[24];

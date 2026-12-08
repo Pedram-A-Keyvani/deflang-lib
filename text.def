@@ -180,7 +180,7 @@ machine[at measures] letter with code CODE
 // True if LETTER is one space, tab or line break.
 // Example: " " is blank
 //          → True
-def[at trimming] LETTER is blank
+def[at comparisons] LETTER is blank
     either code of LETTER = 32 or both code of LETTER >= 9 and code of LETTER <= 13
 
 // The text TEXT without the spaces around it.
@@ -199,13 +199,13 @@ def[at trimming] TEXT trimmed
 // True if the text TEXT starts with START.
 // Example: "/admin/users" starts with "/admin/"
 //          → True
-def[at trimming] TEXT starts with START
+def[at comparisons] TEXT starts with START
     position of START in (part of TEXT from 1 to length of START) = 1
 
 // True if the text TEXT ends with ENDING.
 // Example: "/admin/" ends with "/"
 //          → True
-def[at endings] TEXT ends with ENDING
+def[at comparisons] TEXT ends with ENDING
     size is length of TEXT
     n is length of ENDING
     both size >= n and position of ENDING in (part of TEXT from (size - n + 1) to size) = 1
