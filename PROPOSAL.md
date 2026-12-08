@@ -230,10 +230,9 @@ Stop after each step to judge it.
    keeps the readings the library had.
 2. Words reach one step. **Done.** The words a library is written with (`def`, `machine`) and level
    names are still shared by every file.
-3. Kernel changes reach one step. The riskiest of these. **Partly done:** your own keys in `self`
-   reach one step, and a file may add to or replace what a library set, for its own lines. Still
-   shared: changes to words and entries, and the entry words (`def`, `machine`), which will need
-   `use languages`.
+3. Kernel changes reach one step. The riskiest of these. **Done:** keys in `self`, changes to
+   words, and the entry words (`def`, `machine`, `beside`, ...), which now need `use languages` and
+   its neighbors. Level names are still shared.
 4. `use kernel`.
 5. `shared`.
 
