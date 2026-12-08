@@ -1,3 +1,0 @@
-name = "comparison"
-version = "0.1.0"
-description = "Comparison: >, >=, <, <=, =, contains, is between, and their words"

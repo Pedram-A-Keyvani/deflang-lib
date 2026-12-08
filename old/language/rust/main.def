@@ -1,4 +1,0 @@
-// Rust bodies are compiled by this library's adapter and called in-process.
-language rust
-    editor rust
-    adapter adapter.py:RustBodyAdapter

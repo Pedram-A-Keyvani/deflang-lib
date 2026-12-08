@@ -1,2 +1,0 @@
-# The libraries time uses: installed with it, the same way.
-flag = { from = "../flag" }

@@ -1,3 +1,0 @@
-# The libraries template uses: installed with it, the same way.
-core = { from = "../core" }
-files = { from = "../files" }

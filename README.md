@@ -34,6 +34,5 @@ words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `
 Which word splits a line first is said by its `[level N]` (see [flags.def](flags.def)), not by
 the order of loading. A file `use`s only what its own bodies and C need. Tests are in `deflang-c/tests`.
 
-`old/` is the previous library: its words are written in Python, and only the old
-interpreter reads them. What is not yet in the new files (files, web, server, templates,
-`every … seconds`) is still there to be ported.
+The previous library, with its words written in Python, is at the git tag `python-library`, in
+`old/`. Not yet ported from it: files, web, server, templates and `every … seconds`.

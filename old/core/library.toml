@@ -1,3 +1,0 @@
-name = "core"
-version = "0.2.0"
-description = "A bundle of the everyday words of def-lang: values, questions, loops, lists, text, comparison, math and more, each a library of its own"
