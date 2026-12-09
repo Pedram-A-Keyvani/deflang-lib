@@ -30,10 +30,10 @@ An invented section, which the kernel knows nothing about:
 self["units"] is a new table
 self["units"]["km"] is 1000
 
-def N (UNIT as written) in metres
+def N (UNIT as written) in meters
     N * self["units"][UNIT]
 
-say 5 km in metres          // the app contains 5 * 1000
+say 5 km in meters          // the app contains 5 * 1000
 ```
 
 ## Arguments are in capitals
