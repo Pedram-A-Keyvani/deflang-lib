@@ -2,7 +2,7 @@
 
 The words of [deflang](https://github.com/Pedram-A-Keyvani/deflang-c): one file for each subject, in a
 package with the address `github.com/Pedram-A-Keyvani/deflang-lib`. An app lists it in its `package.txt`
-(`deflang new` does) and `use`s the files it needs, like `use deflang-lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
+(`deflang new` does: `needs github.com/Pedram-A-Keyvani/deflang-lib v0.1.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
 the words a library is written with (`def`, `machine`, `naming`, `cshared`, ...), one file each,
 with the C of its hooks; the kernel knows only `use` and the four words that declare them, and five
 forms it works out itself (`forms.def` gives them their phrases). Everything else is here.
@@ -31,7 +31,7 @@ words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `
 | `text`, `lists` | words of, length of, split by, case; add, remove, sum, largest, average |
 | `random`, `time` | chance and the clock |
 | `kinds`, `formats`, `number-words` | what kind a value is; html and json; numbers in words |
-| `kernel` | what the kernel's tables are exchanged through: `use deflang-lib/kernel`, `use deflang-lib/kernel as NAME` |
+| `kernel` | what the kernel's tables are exchanged through: `use lib/kernel`, `use lib/kernel as NAME` |
 
 Which word splits a line first is said by its `[level N]` (see [flags/level.def](flags/level.def)), not by
 the order of loading. A file `use`s only what its own bodies and C need. Tests are in `deflang-c/tests`.

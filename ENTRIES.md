@@ -5,7 +5,7 @@ declare an entry: `language`, `modifier`, `statement` and `flag`. Every other wo
 like `def`, `machine`, `naming` or `cshared`, is declared in a library: one folder for each kind
 of entry (`languages/`, `modifiers/`, `statements/`, `flags/`), one file for each, and what it does is the C of its hooks. A library, or a program, can declare its own, or leave one out.
 
-A file must `use` the folder that declares a word (`languages`, `modifiers`, `statements` or `flags`, or `deflang-lib/languages` and so on from outside this package), or declare its own entries, before it writes that word.
+A file must `use` the folder that declares a word (`languages`, `modifiers`, `statements` or `flags`, or `lib/languages` and so on from outside this package), or declare its own entries, before it writes that word.
 
 An entry has these lines under it:
 
