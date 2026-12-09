@@ -4,7 +4,7 @@
 // written as that value in the phrase and the body. Several names take several words from each item: `[for X Y in [a b, c d]]`.
 flag for
     words for A0 in A1
-    on define in c
+    hook define
         char *names = copy(self->args[0], strlen(self->args[0])), *list = copy(self->args[1], strlen(self->args[1]));
         size_t length = strlen(list);
         if (length < 3 || list[0] != '[' || list[length - 1] != ']') fail(self->line, "write `for NAME in [a, b]`");

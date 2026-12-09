@@ -6,7 +6,7 @@
 // and before the program in a library.
 statement shared
     words shared A0
-    on line in c
+    hook line
         Tokens said = tokens_of(self->line, self->line->text);
         if (said.length < 4 || strcmp(said.at[2].text, "is")) { self->declined = true; return; } /* `shared is 3` sets a name */
         for (size_t i = 0; i < self->program->globals.length; i++) {

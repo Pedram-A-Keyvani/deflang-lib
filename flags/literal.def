@@ -4,6 +4,6 @@
 // Several words go in one: `[literal JSON URL]`.
 flag literal
     words literal A0
-    on define in c
+    hook define
         char *names = copy(self->args[0], strlen(self->args[0])), *rest;
         for (char *name = strtok_r(names, " ", &rest); name; name = strtok_r(NULL, " ", &rest)) push(&self->word->literal, name);

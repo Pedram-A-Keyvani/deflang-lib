@@ -2,30 +2,30 @@
 
 // Runs what follows the colon, or the lines below, once for each item, with the item in A0.
 language kernel each
-    on define in c
+    hook define
         self->word->does = EACH;
         self->word->naming = true;
         self->word->blocks = true;
 
 // A0 names a value. A list or table is kept as a copy of its own.
 language kernel set
-    on define in c
+    hook define
         self->word->does = SET;
         self->word->naming = true;
 
 // One of two values, and only the one that is chosen runs.
 language kernel choose
-    on define in c
+    hook define
         self->word->does = CHOOSE;
 
 // Runs what follows the colon, or the lines below, a number of times.
 language kernel repeat
-    on define in c
+    hook define
         self->word->does = REPEAT;
         self->word->blocks = true;
 
 // Runs what follows the colon, or the lines below, as long as a question is true.
 language kernel while
-    on define in c
+    hook define
         self->word->does = WHILE;
         self->word->blocks = true;

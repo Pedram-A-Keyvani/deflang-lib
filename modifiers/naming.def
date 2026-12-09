@@ -3,5 +3,5 @@
 // A0 is the name of a variable. The word gets the name as a text, and the name gets what the
 // word gives (`give weight`).
 modifier naming
-    on define in c
+    hook define
         self->word->naming = true;

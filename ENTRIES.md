@@ -12,11 +12,11 @@ An entry has these lines under it:
   words PATTERN        how a statement or flag is written: `words for A0 in A1`. A0, A1, ...
                        take the words in their places, up to the next word of the pattern.
                        Without it, the name is the pattern.
-  on define in c       a language, modifier or flag: runs when a word is made, before its
+  hook define          a language, modifier or flag: runs when a word is made, before its
                        phrase is read. A language first, then the modifiers in front of it
                        from the left, then a flag: `language[flag, flag] phrase`.
-  on body in c         a language: runs when the lines below a word are known.
-  on line in c         a statement: runs when its line is read.
+  hook body            a language: runs when the lines below a word are known.
+  hook line            a statement: runs when its line is read.
 
 The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
   self->word      the word being made (level, takes, naming, blocks, leftward, does, reads,
