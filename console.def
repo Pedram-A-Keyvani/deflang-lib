@@ -33,6 +33,28 @@ naming machine[level 1] give NAME
         if (found < 0) dl_error(where, "the number does not fit in 64 bits");
         return number;
 
+// What the environment variable NAME holds, or nothing when it is not set.
+// Example: port is the environment "PORT"
+machine[level 2] the environment NAME
+    given text, gives value
+        char *key = malloc(NAME->length + 1);
+        memcpy(key, NAME->at, NAME->length);
+        key[NAME->length] = 0;
+        const char *found = getenv(key);
+        free(key);
+        return found ? dl_of_text(dl_text_new(found, strlen(found))) : dl_nothing();
+
+// What the environment variable NAME holds, or ELSE when it is not set.
+// Example: port is the environment "PORT" or else "8000"
+machine[level 2] the environment NAME or else ELSE
+    given text, value, gives value
+        char *key = malloc(NAME->length + 1);
+        memcpy(key, NAME->at, NAME->length);
+        key[NAME->length] = 0;
+        const char *found = getenv(key);
+        free(key);
+        return found ? dl_of_text(dl_text_new(found, strlen(found))) : dl_keep(ELSE);
+
 // Waits until the person has pressed enter COUNT times.
 // Example: wait 2 times
 machine[level 1] wait COUNT times
