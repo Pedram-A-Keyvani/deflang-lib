@@ -76,3 +76,10 @@ def half of NUMBER
 
 def PERCENT percent of WHOLE
     PERCENT * WHOLE / 100
+
+// A text that holds a number, as the number. A text that does not is an error.
+// Example: "8000" as a number
+//          → 8000
+machine[level 2] VALUE as a number
+    given value, gives int or float
+        return dl_number(VALUE, where);
