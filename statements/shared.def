@@ -1,11 +1,4 @@
-// A statement is a whole line.
 // How an entry and its hooks are written: see ENTRIES.md.
-
-// C that every word of the library shares (includes, types, helpers): the lines below it are
-// written at the top of the C file.
-statement cshared
-    on line in c
-        push(&self->program->shared, self->line);
 
 // `shared total is 0` makes a name that words share while the app runs. The words of this file
 // read and set that one `total`; another file takes it with `use total from FILE`, or under its

@@ -1,4 +1,3 @@
-// Words in front of a language.
 // How an entry and its hooks are written: see ENTRIES.md.
 
 // A0 is the name of a variable. The word gets the name as a text, and the name gets what the

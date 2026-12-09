@@ -1,0 +1,16 @@
+// How an entry and its hooks are written: see ENTRIES.md.
+
+// `[level 3]` after a language: when the word is read. A line is split by the word of the lowest
+// level first, and a word that says no level is split after all of them. Any number will do,
+// `2.5` too. On one level the line reads from the left, and a phrase that starts with a word
+// takes all that follows it. The libraries use:
+//     0  is, for each           3  + -
+//     1  say, if, both, text next to text    4  * /
+//     2  questions, lookups, rounding        5 to 8  billion down to hundred
+flag level
+    words level A0
+    on define in c
+        char *end;
+        double said = strtod(self->args[0], &end);
+        if (end == self->args[0] || *end || !(said >= 0 && said < 1000000)) fail(self->line, "a level is a number, like `[level 2]`");
+        self->word->level = (int)(said * 1000 + 0.5);

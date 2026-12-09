@@ -2,10 +2,10 @@
 
 The words a library is written with. The kernel reads only `use` and the four words that
 declare an entry: `language`, `modifier`, `statement` and `flag`. Every other word of a line,
-like `def`, `machine`, `naming` or `cshared`, is declared in a library, one file for each kind of
-entry (`languages.def`, `modifiers.def`, `statements.def`, `flags.def`), and what it does is the C of its hooks. A library, or a program, can declare its own, or leave one out.
+like `def`, `machine`, `naming` or `cshared`, is declared in a library: one folder for each kind
+of entry (`languages/`, `modifiers/`, `statements/`, `flags/`), one file for each, and what it does is the C of its hooks. A library, or a program, can declare its own, or leave one out.
 
-A file must `use languages`, `modifiers`, `statements` or `flags` (or declare its own entries) before it writes a word declared here.
+A file must `use languages`, `modifier`, `statement` or `flag` (or declare its own entries) before it writes a word declared here.
 
 An entry has these lines under it:
 

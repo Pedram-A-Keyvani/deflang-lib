@@ -1,0 +1,9 @@
+// How an entry and its hooks are written: see ENTRIES.md.
+
+// A word whose body is lines of def-lang. A phrase that begins with an argument, like `A0 - A1`,
+// groups from the left: a - b - c is (a - b) - c.
+language def
+    on define in c
+        self->word->does = DEF;
+        self->word->reads = BODY_WORDS;
+        self->word->leftward = true;
