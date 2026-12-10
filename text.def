@@ -258,7 +258,7 @@ machine letters of TEXT
         for (size_t at = 0, to; at < all->length; at = to) {
             to = at + 1;
             while (to < all->length && ((unsigned char)all->at[to] & 0xC0) == 0x80) to++;
-            dl_list_add(letters, dl_of_text(dl_text_part(all, at, to - at)));
+            dl_list_add_piece(letters, all, at, to - at);
         }
         dl_drop(dl_of_text(all));
         return letters;
@@ -299,7 +299,7 @@ machine TEXT split by SEPARATOR
             size_t to = next ? (size_t)(next - all->at) : all->length, start = from;
             while (start < to && (all->at[start] == ' ' || (all->at[start] >= 9 && all->at[start] <= 13))) start++;
             while (to > start && (all->at[to - 1] == ' ' || (all->at[to - 1] >= 9 && all->at[to - 1] <= 13))) to--;
-            dl_list_add(parts, dl_of_text(dl_text_part(all, start, to - start)));
+            dl_list_add_piece(parts, all, start, to - start);
             if (!next) break;
             from = (size_t)(next - all->at) + by->length;
         }
