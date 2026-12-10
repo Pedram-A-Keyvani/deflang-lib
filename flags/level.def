@@ -9,8 +9,5 @@
 //     2  questions, lookups, rounding        5 to 8  billion down to hundred
 flag level
     words level A0
-    hook define
-        char *end;
-        double said = strtod(self->args[0], &end);
-        if (end == self->args[0] || *end || !(said >= 0 && said < 1000000)) fail(self->line, "a level is a number, like `[level 2]`");
-        self->word->level = (int)(said * 1000 + 0.5);
+    hook define WORD
+        WORD["level"] is A0

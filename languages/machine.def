@@ -8,10 +8,10 @@
 // kinds: `answers int or float` says the word is true exactly when A0 is one of those;
 // `answers and`, `answers or` and `answers not` say it joins or turns such questions.
 language machine
-    hook define
-        self->word->does = CCODE;
-        self->word->reads = BODY_VERSIONS;
-        self->word->leftward = true;
+    hook define WORD
+        WORD["does"] is "c"
+        WORD["reads"] is "versions"
+        WORD["leftward"] is true
     hook body
         static const char *kinds[] = {"value", "int", "float", "text", "list", "table", "range", "bool", "nothing"};
         Word *word = self->word;

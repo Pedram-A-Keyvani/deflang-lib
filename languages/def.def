@@ -3,7 +3,7 @@
 // A word whose body is lines of def-lang. A phrase that begins with an argument, like `A0 - A1`,
 // groups from the left: a - b - c is (a - b) - c.
 language def
-    hook define
-        self->word->does = DEF;
-        self->word->reads = BODY_WORDS;
-        self->word->leftward = true;
+    hook define WORD
+        WORD["does"] is "def"
+        WORD["reads"] is "words"
+        WORD["leftward"] is true

@@ -26,3 +26,24 @@ The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
   self->args[]    what `words` took
   self->replace   lines to read in the place of the header or statement
   self->program   what the program keeps: words, shared C, its own lines
+
+`hook define WORD` is written in def-lang instead, with WORD the table of the word being made and
+A0, A1, ... what `words` took:
+
+    language def
+        hook define WORD
+            WORD["does"] is "def"
+            WORD["reads"] is "words"
+            WORD["leftward"] is true
+
+    flag level
+        words level A0
+        hook define WORD
+            WORD["level"] is A0
+
+Its facts: `level` (a number), `naming`, `blocks`, `leftward` (true or false), `does` (def, c,
+set, choose, each, repeat or while), `reads` (nothing, words or versions) and `literal` (`add
+"A0" to WORD["literal"]` adds words). Lines that only set a fact to a number, a text, true or
+false the kernel does itself, so the words this library is written with are declared so. Any
+other def-lang runs while compiling, and its file needs `use kernel`: it may read `self`, like
+`WORD["level"] is self["last word"]["level"]`.
