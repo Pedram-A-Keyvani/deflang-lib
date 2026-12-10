@@ -32,12 +32,14 @@ machine[level 2] numbers from FIRST to LAST
 
 
 cshared
+    /* whether A OP B does not fit in 64 bits, with RESULT set to A OP B: OP is add, sub or mul */
+    #define dl_overflows(OP, A, B, RESULT) __builtin_##OP##_overflow((A), (B), &(RESULT))
     static dl_value dl_arithmetic(char operation, dl_value a, dl_value b, const dl_site *where) {
         dl_value x = dl_number(a, where), y = dl_number(b, where);
         if (x.tag == DL_INT && y.tag == DL_INT && operation != '/') {
             int64_t r;
-            bool over = operation == '+' ? __builtin_add_overflow(x.as.i, y.as.i, &r)
-                      : operation == '-' ? __builtin_sub_overflow(x.as.i, y.as.i, &r) : __builtin_mul_overflow(x.as.i, y.as.i, &r);
+            bool over = operation == '+' ? dl_overflows(add, x.as.i, y.as.i, r)
+                      : operation == '-' ? dl_overflows(sub, x.as.i, y.as.i, r) : dl_overflows(mul, x.as.i, y.as.i, r);
             if (over) dl_error(where, "the result does not fit in 64 bits");
             return dl_int(r);
         }
@@ -50,11 +52,11 @@ cshared
 // Whole numbers stay exact; a result too big for 64 bits stops with an error.
 // `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits
 // (a count that goes up by one), it writes C's SIGN with no check.
-machine[level 3, for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_overflow]] A SIGN B
+machine[level 3, for SIGN CHECK in [+ add, - sub]] A SIGN B
     answers SIGN
     given int, int, gives int
         int64_t r;
-        if (CHECK(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
+        if (dl_overflows(CHECK, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
         return r;
     given value, value, gives int or float
         return dl_arithmetic('SIGN', A, B, where);
@@ -62,7 +64,7 @@ machine[level 3, for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_ov
 machine[level 4] A * B
     given int, int, gives int
         int64_t r;
-        if (__builtin_mul_overflow(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");
+        if (dl_overflows(mul, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
         return r;
     given value, value, gives int or float
         return dl_arithmetic('*', A, B, where);

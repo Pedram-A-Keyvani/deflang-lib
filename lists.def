@@ -38,7 +38,7 @@ machine sum of NUMBERS
         if (NUMBERS->kind == DL_INT) { /* the list holds whole numbers only */
             int64_t total = 0;
             for (size_t i = 0; i < NUMBERS->length; i++)
-                if (__builtin_add_overflow(total, NUMBERS->items.same[i].i, &total)) dl_error(where, "the result does not fit in 64 bits");
+                if (dl_overflows(add, total, NUMBERS->items.same[i].i, total)) dl_error(where, "the result does not fit in 64 bits");
             return dl_int(total);
         }
         dl_value total = dl_int(0);
