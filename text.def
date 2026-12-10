@@ -166,7 +166,7 @@ machine part of TEXT from FIRST to LAST
 machine position of PART in TEXT
     given value, value, gives int
         dl_text needle = dl_shown(PART), all = dl_shown(TEXT);
-        const char *found = needle->length ? memmem(all->at, all->length, needle->at, needle->length) : all->at;
+        const char *found = needle->length ? dl_find(all->at, all->length, needle->at, needle->length) : all->at;
         int64_t place = 0;
         if (found) {
             for (const char *s = all->at; s <= found; s++) place += ((unsigned char)*s & 0xC0) != 0x80;
@@ -273,7 +273,7 @@ machine TEXT with OLD replaced by NEW
         char *data = dl_allocate(NULL, 1, 1);
         size_t length = 0, room = 1;
         for (size_t at = 0; at < all->length;) {
-            const char *found = old->length ? memmem(all->at + at, all->length - at, old->at, old->length) : NULL;
+            const char *found = old->length ? dl_find(all->at + at, all->length - at, old->at, old->length) : NULL;
             size_t to = found ? (size_t)(found - all->at) : all->length;
             size_t need = length + (to - at) + (found ? by->length : 0);
             if (need > room) data = dl_allocate(data, room = need * 2, 1);
@@ -295,7 +295,7 @@ machine TEXT split by SEPARATOR
         if (!by->length) dl_error(where, "a text cannot be split by nothing");
         dl_list parts = dl_list_new();
         for (size_t from = 0;;) {
-            const char *next = from <= all->length ? memmem(all->at + from, all->length - from, by->at, by->length) : NULL;
+            const char *next = from <= all->length ? dl_find(all->at + from, all->length - from, by->at, by->length) : NULL;
             size_t to = next ? (size_t)(next - all->at) : all->length, start = from;
             while (start < to && (all->at[start] == ' ' || (all->at[start] >= 9 && all->at[start] <= 13))) start++;
             while (to > start && (all->at[to - 1] == ' ' || (all->at[to - 1] >= 9 && all->at[to - 1] <= 13))) to--;

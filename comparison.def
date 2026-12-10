@@ -5,6 +5,11 @@ use logic
 use numbers
 
 cshared
+    /* where NEEDLE first is in the n bytes at s, or NULL; one byte is looked for with memchr,
+     * which glibc runs 16 or 32 bytes at a time */
+    static inline const char *dl_find(const char *s, size_t n, const char *needle, size_t length) {
+        return length == 1 ? memchr(s, needle[0], n) : memmem(s, n, needle, length);
+    }
     static bool dl_same(dl_value a, dl_value b) {
         dl_value x, y;
         bool numbers = a.tag != DL_LIST && a.tag != DL_TABLE && a.tag != DL_NOTHING && b.tag != DL_LIST && b.tag != DL_TABLE && b.tag != DL_NOTHING
@@ -58,7 +63,7 @@ def VALUE between LOW and HIGH
 machine[level 2] WHOLE contains PART
     given text, value, gives bool
         dl_text part = dl_shown(PART);
-        bool found = part->length == 0 || (part->length <= WHOLE->length && memmem(WHOLE->at, WHOLE->length, part->at, part->length));
+        bool found = part->length == 0 || (part->length <= WHOLE->length && dl_find(WHOLE->at, WHOLE->length, part->at, part->length));
         dl_drop(dl_of_text(part));
         return found;
     given list, value, gives bool
