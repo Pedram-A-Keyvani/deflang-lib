@@ -202,25 +202,94 @@ machine letter with code CODE
         out[0] = (char)(n == 1 ? code : (0xF00 >> n & 0xFF) | code); /* 110..., 1110... or 11110... */
         return dl_text_new(out, n);
 
+// ---- the bytes of a text, for def-lang that reads UTF-8 itself. Places count from 1.
+
+// How many bytes a text has.
+// Example: bytes in "é"
+//          → 2
+machine[level 2] bytes in TEXT
+    given text, gives int
+        return (int64_t)TEXT->length;
+    given value, gives int
+        dl_text shown = dl_shown(TEXT);
+        int64_t n = (int64_t)shown->length;
+        dl_drop(dl_of_text(shown));
+        return n;
+
+// The byte at place PLACE of a text, a number from 0 to 255.
+// Example: byte 1 of "a"
+//          → 97
+machine[level 2] byte PLACE of TEXT
+    given int, text, gives int
+        if (PLACE < 1 || (uint64_t)PLACE > TEXT->length) dl_error(where, "there is no byte %lld: the text has %zu", (long long)PLACE, TEXT->length);
+        return (unsigned char)TEXT->at[PLACE - 1];
+    given int, value, gives int
+        dl_text shown = dl_shown(TEXT);
+        size_t length = shown->length;
+        int64_t b = PLACE < 1 || (uint64_t)PLACE > length ? -1 : (unsigned char)shown->at[PLACE - 1];
+        dl_drop(dl_of_text(shown));
+        if (b < 0) dl_error(where, "there is no byte %lld: the text has %zu", (long long)PLACE, length);
+        return b;
+
+// The bytes of a text from place FIRST to place LAST, as a text; nothing outside it is asked for.
+// Example: bytes 2 to 3 of "abcd"
+//          → "bc"
+machine bytes FIRST to LAST of TEXT
+    given int, int, value, gives text
+        dl_text all = dl_shown(TEXT);
+        if (FIRST < 1) FIRST = 1;
+        if (LAST > (int64_t)all->length) LAST = (int64_t)all->length;
+        dl_text part = FIRST > LAST ? dl_text_part(all, 0, 0) : dl_text_part(all, (size_t)FIRST - 1, (size_t)(LAST - FIRST + 1));
+        dl_drop(dl_of_text(all));
+        return part;
+
 // ---- the rest is def-lang
 
-// True if LETTER is one space, tab or line break.
+// How many bytes of space start at byte PLACE of TEXT: 0 for none. The spaces are Unicode's: a
+// space, a tab, a line break (codes 9 to 13), the separators 28 to 31, and the wide ones past ASCII.
+// Example: space bytes at 2 of "a b"
+//          → 1
+def[level 2] space bytes at PLACE of TEXT
+    a is byte PLACE of TEXT
+    (1 if (either a = 32 or either (a is between 8 and 14) or (a is between 27 and 32)) otherwise 0) if a < 128 otherwise (wide space bytes at PLACE of TEXT)
+
+// How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes
+// 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
+def wide space bytes at PLACE of TEXT
+    left is (bytes in TEXT) - PLACE
+    a is byte PLACE of TEXT
+    b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0
+    c is (byte (PLACE + 2) of TEXT) if left >= 2 otherwise 0
+    two is both a = 194 and (either b = 133 or b = 160)
+    general is both (both a = 226 and b = 128) and (either (c is between 127 and 139) or either (c is between 167 and 170) or c = 175)
+    others is either (both a = 225 and (both b = 154 and c = 128)) or either (both a = 226 and (both b = 129 and c = 159)) or (both a = 227 and (both b = 128 and c = 128))
+    2 if two otherwise (3 if (either general or others) otherwise 0)
+
+// How many bytes of space end at byte PLACE of TEXT: 0 for none.
+def space bytes before PLACE of TEXT
+    one is (space bytes at PLACE of TEXT) = 1
+    two is ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false
+    three is ((space bytes at (PLACE - 2) of TEXT) = 3) if PLACE >= 3 otherwise false
+    1 if one otherwise (2 if two otherwise (3 if three otherwise 0))
+
+// True if LETTER is one space: a space, a tab, a line break, or a wider space of Unicode.
 // Example: " " is blank
 //          → True
 def[level 2] LETTER is blank
-    either code of LETTER = 32 or both code of LETTER >= 9 and code of LETTER <= 13
+    n is bytes in LETTER
+    ((space bytes at 1 of LETTER) = n) if n > 0 otherwise false
 
-// The text TEXT without the spaces around it.
+// The text TEXT without the spaces around it. Only the spaces are read, from both ends.
 // Example: "  hi " trimmed
 //          → "hi"
 def TEXT trimmed
     first is 1
-    last is length of TEXT
-    repeat while ((letter first of TEXT) is blank) if first <= last otherwise false
-        first is first + 1
-    repeat while ((letter last of TEXT) is blank) if last >= first otherwise false
-        last is last - 1
-    part of TEXT from first to last
+    last is bytes in TEXT
+    repeat while ((space bytes at first of TEXT) > 0) if first <= last otherwise false
+        first is first + (space bytes at first of TEXT)
+    repeat while ((space bytes before last of TEXT) > 0) if last >= first otherwise false
+        last is last - (space bytes before last of TEXT)
+    bytes first to last of TEXT
 
 
 // True if the text TEXT starts with START.

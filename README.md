@@ -14,8 +14,10 @@ speed matters. A word has one body.
 Text is where C stays. def-lang has no way to add to a text without copying it, so a
 word that builds a text from many pieces (`joined with`, `split by`, `with … replaced by`)
 is C: in def-lang it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
-text letter by letter or piece by piece (`trimmed`, `starts with`, `ends with`, the case
-words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `average of`,
+text letter by letter or piece by piece (`starts with`, `ends with`, the case words) are
+def-lang. `trimmed` and `is blank` are def-lang over three C words for the bytes of a text
+(`bytes in`, `byte … of`, `bytes … to … of`): `trimmed` reads only the spaces at the ends,
+and what a space is matches `words of`. So are `as html`, `as json`, `remove`, `smallest of`, `average of`,
 `first of` and `last of`, `has`, `over`, `the environment … or else`, `tell the compiler` and
 `the language as it is` (only reading the file the compiler gives is C).
 
@@ -23,6 +25,8 @@ Measured, and kept in C (instructions counted with valgrind):
 - `with … replaced by` as `(TEXT cut at OLD) joined with NEW` took 72% more: a list of
   slices and a join cost more than one pass.
 - `letter … of` over `part of` took 32% more.
+- `length of` over `byte … of` took 3 times as many: GCC runs the C loop 16 bytes at a
+  time, and cannot for a def-lang loop, whose `+` checks for overflow.
 - A C word called with a value whose kind is not known (an item of a list) checks one kind;
   a def-lang word checks every kind it was made for. So `length of` stays C.
 - `json text of` letter by letter took 2.6 times as many on the `json` benchmark of
