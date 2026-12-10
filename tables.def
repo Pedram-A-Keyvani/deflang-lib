@@ -1,5 +1,7 @@
 use languages
 use flags
+use comparison
+use forms
 
 // Tables hold values under names, in the order the names were put in.
 
@@ -22,12 +24,8 @@ machine[level 2] TABLE at KEY
         dl_drop(dl_of_text(name));
         return found ? dl_keep(*found) : dl_nothing();
 
-machine[level 2] TABLE has KEY
-    given table, value, gives bool
-        dl_text name = dl_shown(KEY);
-        bool found = dl_table_find(TABLE, name) != NULL;
-        dl_drop(dl_of_text(name));
-        return found;
+def[level 2] TABLE has KEY
+    TABLE contains KEY
 
 machine[level 2] names of TABLE
     given table, gives list
@@ -39,9 +37,8 @@ machine[level 2] names of TABLE
 // The table TABLE, with the values of the table DEFAULTS where TABLE has none.
 // Example: mine over defaults
 //          → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
-machine[level 2] TABLE over DEFAULTS
-    given table, table, gives table
-        dl_table all = dl_table_new();
-        for (size_t i = 0; i < DEFAULTS->length; i++) dl_table_set(all, DEFAULTS->keys[i], dl_kept(dl_keep(DEFAULTS->values[i])));
-        for (size_t i = 0; i < TABLE->length; i++) dl_table_set(all, TABLE->keys[i], dl_kept(dl_keep(TABLE->values[i])));
-        return all;
+def[level 2] TABLE over DEFAULTS
+    all is a new table
+    for each name in names of DEFAULTS : put (DEFAULTS at name) in all at name
+    for each name in names of TABLE : put (TABLE at name) in all at name
+    all

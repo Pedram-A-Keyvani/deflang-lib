@@ -103,23 +103,15 @@ machine words of TEXT
         dl_drop(dl_of_text(shown));
         return words;
 
-// How many letters a text has.
-machine length of TEXT
-    given text, gives int
-        int64_t letters = 0;
-        for (size_t i = 0; i < TEXT->length; i++) letters += ((unsigned char)TEXT->at[i] & 0xC0) != 0x80;
-        return letters;
-
 // ---- what def-lang cannot do for itself: the letters of a text. A letter is a
 // character of UTF-8; places count from 1.
 
+// How many letters a text has.
+machine length of TEXT
+    given text, gives int
+        return dl_letters(TEXT);
+
 cshared
-    /* how many letters a text has */
-    static size_t dl_letters(dl_text t) {
-        size_t n = 0;
-        for (size_t i = 0; i < t->length; i++) n += ((unsigned char)t->at[i] & 0xC0) != 0x80;
-        return n;
-    }
     /* the byte where the letter `place` (counted from 0) starts, or the end */
     static size_t dl_byte(dl_text t, size_t place) {
         size_t i = 0;
@@ -140,7 +132,8 @@ machine letter PLACE of TEXT
     given value, value, gives text
         dl_text all = dl_shown(TEXT);
         int64_t n = dl_whole(PLACE, where);
-        if (n < 1 || (uint64_t)n > dl_letters(all)) dl_error(where, "there is no letter %lld: the text has %zu", (long long)n, dl_letters(all));
+        size_t letters = dl_letters(all);
+        if (n < 1 || (uint64_t)n > letters) dl_error(where, "there is no letter %lld: the text has %zu", (long long)n, letters);
         size_t from = dl_byte(all, (size_t)n - 1), to = dl_byte(all, (size_t)n);
         dl_text one = dl_text_part(all, from, to - from);
         dl_drop(dl_of_text(all));

@@ -44,3 +44,10 @@ machine[level 2] VALUE is a table
     answers table
     given value, gives bool
         return VALUE.tag == DL_TABLE;
+
+// Example: a new table at "missing" is nothing
+//          → True
+machine[level 2] VALUE is nothing
+    answers nothing
+    given value, gives bool
+        return VALUE.tag == DL_NOTHING;

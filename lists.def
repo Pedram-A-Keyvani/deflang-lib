@@ -1,5 +1,6 @@
 use languages
 use flags
+use statements
 use comparison
 use errors
 use forms
@@ -13,15 +14,21 @@ machine add ITEM to LIST
     given value, list
         dl_list_add(LIST, dl_kept(dl_keep(ITEM)));
 
+cshared
+    /* how many letters a text has */
+    static size_t dl_letters(dl_text t) {
+        size_t n = 0;
+        for (size_t i = 0; i < t->length; i++) n += ((unsigned char)t->at[i] & 0xC0) != 0x80;
+        return n;
+    }
+
 machine count of ITEMS
     given list, gives int
         return ITEMS->length;
     given table, gives int
         return ITEMS->length;
     given text, gives int
-        int64_t letters = 0;
-        for (size_t i = 0; i < ITEMS->length; i++) letters += ((unsigned char)ITEMS->at[i] & 0xC0) != 0x80;
-        return letters;
+        return dl_letters(ITEMS);
 
 // Adds up the numbers in a list.
 // Example: sum of [1, 2, 3]

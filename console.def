@@ -1,6 +1,8 @@
 use languages
 use modifiers
 use flags
+use forms
+use kinds
 use numbers
 
 // Talking with the person who runs the program.
@@ -46,14 +48,9 @@ machine[level 2] the environment NAME
 
 // What the environment variable NAME holds, or ELSE when it is not set.
 // Example: port is the environment "PORT" or else "8000"
-machine[level 2] the environment NAME or else ELSE
-    given text, value, gives value
-        char *key = malloc(NAME->length + 1);
-        memcpy(key, NAME->at, NAME->length);
-        key[NAME->length] = 0;
-        const char *found = getenv(key);
-        free(key);
-        return found ? dl_of_text(dl_text_new(found, strlen(found))) : dl_keep(ELSE);
+def[level 2] the environment NAME or else ELSE
+    found is the environment NAME
+    ELSE if found is nothing otherwise found
 
 // Waits until the person has pressed enter COUNT times.
 // Example: wait 2 times
