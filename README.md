@@ -2,7 +2,7 @@
 
 The words of [deflang](https://github.com/Pedram-A-Keyvani/deflang-c): one file for each subject, in a
 package with the address `github.com/Pedram-A-Keyvani/deflang-lib`. An app lists it in its `package.txt`
-(`deflang new` does: `needs github.com/Pedram-A-Keyvani/deflang-lib v0.1.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
+(`deflang new` does: `needs github.com/Pedram-A-Keyvani/deflang-lib v0.3.0 as lib`) and `use`s the files it needs, like `use lib/math`. The folders `languages/`, `modifiers/`, `statements/` and `flags/` declare
 the words a library is written with (`def`, `machine`, `naming`, `cshared`, ...), one file each,
 with the C of its hooks; the kernel knows only `use` and the four words that declare them, and five
 forms it works out itself (`forms.def` gives them their phrases). Everything else is here.
