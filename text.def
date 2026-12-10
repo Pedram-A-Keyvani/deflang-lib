@@ -251,7 +251,9 @@ machine bytes FIRST to LAST of TEXT
 //          → 1
 def[level 2] space bytes at PLACE of TEXT
     a is byte PLACE of TEXT
-    (1 if (either a = 32 or either (a is between 8 and 14) or (a is between 27 and 32)) otherwise 0) if a < 128 otherwise (wide space bytes at PLACE of TEXT)
+    wide space bytes at PLACE of TEXT when a >= 128
+    1 when either a = 32 or either (a is between 8 and 14) or (a is between 27 and 32)
+    0
 
 // How many bytes of a space past ASCII start at byte PLACE of TEXT: 0 for none. They are the codes
 // 133, 160, 5760, 8192 to 8202, 8232, 8233, 8239, 8287 and 12288, written in UTF-8.
@@ -260,24 +262,25 @@ def wide space bytes at PLACE of TEXT
     a is byte PLACE of TEXT
     b is (byte (PLACE + 1) of TEXT) if left >= 1 otherwise 0
     c is (byte (PLACE + 2) of TEXT) if left >= 2 otherwise 0
-    two is both a = 194 and (either b = 133 or b = 160)
-    general is both (both a = 226 and b = 128) and (either (c is between 127 and 139) or either (c is between 167 and 170) or c = 175)
-    others is either (both a = 225 and (both b = 154 and c = 128)) or either (both a = 226 and (both b = 129 and c = 159)) or (both a = 227 and (both b = 128 and c = 128))
-    2 if two otherwise (3 if (either general or others) otherwise 0)
+    2 when both a = 194 and (either b = 133 or b = 160)
+    3 when both (both a = 226 and b = 128) and (either (c is between 127 and 139) or either (c is between 167 and 170) or c = 175)
+    3 when either (both a = 225 and (both b = 154 and c = 128)) or either (both a = 226 and (both b = 129 and c = 159)) or (both a = 227 and (both b = 128 and c = 128))
+    0
 
 // How many bytes of space end at byte PLACE of TEXT: 0 for none.
 def space bytes before PLACE of TEXT
-    one is (space bytes at PLACE of TEXT) = 1
-    two is ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false
-    three is ((space bytes at (PLACE - 2) of TEXT) = 3) if PLACE >= 3 otherwise false
-    1 if one otherwise (2 if two otherwise (3 if three otherwise 0))
+    1 when (space bytes at PLACE of TEXT) = 1
+    2 when ((space bytes at (PLACE - 1) of TEXT) = 2) if PLACE >= 2 otherwise false
+    3 when ((space bytes at (PLACE - 2) of TEXT) = 3) if PLACE >= 3 otherwise false
+    0
 
 // True if LETTER is one space: a space, a tab, a line break, or a wider space of Unicode.
 // Example: " " is blank
 //          → True
 def[level 2] LETTER is blank
     n is bytes in LETTER
-    ((space bytes at 1 of LETTER) = n) if n > 0 otherwise false
+    false when n = 0
+    (space bytes at 1 of LETTER) = n
 
 // The text TEXT without the spaces around it. Only the spaces are read, from both ends.
 // Example: "  hi " trimmed
@@ -304,7 +307,8 @@ def[level 2] TEXT starts with START
 def[level 2] TEXT ends with ENDING
     size is length of TEXT
     n is length of ENDING
-    both size >= n and position of ENDING in (part of TEXT from (size - n + 1) to size) = 1
+    false when n > size
+    position of ENDING in (part of TEXT from (size - n + 1) to size) = 1
 
 
 // The text TEXT without ENDING at its end, as often as it is there.

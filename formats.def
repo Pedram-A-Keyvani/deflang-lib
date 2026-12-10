@@ -61,21 +61,23 @@ def TEXT as html
 // Example: [1, "a"] as json
 //          → '[1, "a"]'
 def VALUE as json
-    result is "null"
-    VALUE is true or false ?
-        result is "true" if VALUE otherwise "false"
-    VALUE is a number ?
-        result is "" VALUE
-    VALUE is a text ?
-        result is json text of VALUE
-    VALUE is a list ?
-        parts is []
-        for each item in VALUE : add (item as json) to parts
-        result is "[" (parts joined with ", ") "]"
-    VALUE is a table ?
-        parts is []
-        for each name in names of VALUE
-            member is VALUE at name
-            add (json text of name) ": " (member as json) to parts
-        result is "{" (parts joined with ", ") "}"
-    result
+    "true" if VALUE otherwise "false" when VALUE is true or false
+    "" VALUE when VALUE is a number
+    json text of VALUE when VALUE is a text
+    "[" (json items of VALUE) "]" when VALUE is a list
+    "{" (json members of VALUE) "}" when VALUE is a table
+    "null"
+
+// The items of the list LIST as JSON, with commas between.
+def json items of LIST
+    parts is []
+    for each item in LIST : add (item as json) to parts
+    parts joined with ", "
+
+// The names and values of the table TABLE as JSON, with commas between.
+def json members of TABLE
+    parts is []
+    for each name in names of TABLE
+        member is TABLE at name
+        add (json text of name) ": " (member as json) to parts
+    parts joined with ", "

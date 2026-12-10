@@ -49,7 +49,8 @@ machine[level 2] the environment NAME
 // Example: port is the environment "PORT" or else "8000"
 def[level 2] the environment NAME or else ELSE
     found is the environment NAME
-    ELSE if found is nothing otherwise found
+    ELSE when found is nothing
+    found
 
 // Waits until the person has pressed enter COUNT times.
 // Example: wait 2 times
