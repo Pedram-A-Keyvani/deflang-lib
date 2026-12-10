@@ -48,7 +48,10 @@ cshared
 
 
 // Whole numbers stay exact; a result too big for 64 bits stops with an error.
+// `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits
+// (a count that goes up by one), it writes C's SIGN with no check.
 machine[level 3, for SIGN CHECK in [+ __builtin_add_overflow, - __builtin_sub_overflow]] A SIGN B
+    answers SIGN
     given int, int, gives int
         int64_t r;
         if (CHECK(A, B, &r)) dl_error(where, "the result does not fit in 64 bits");

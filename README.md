@@ -25,8 +25,9 @@ Measured, and kept in C (instructions counted with valgrind):
 - `with … replaced by` as `(TEXT cut at OLD) joined with NEW` took 72% more: a list of
   slices and a join cost more than one pass.
 - `letter … of` over `part of` took 32% more.
-- `length of` over `byte … of` took 3 times as many: GCC runs the C loop 16 bytes at a
-  time, and cannot for a def-lang loop, whose `+` checks for overflow.
+- `length of` over `byte … of` took 3 times as many in its loop while each `+` checked for
+  overflow. Now `+` and `-` say `answers +` and `answers -`, the compiler writes C's own `+` for a
+  count that goes up by one, and GCC runs the loop 16 bytes at a time: 1.24 times as many.
 - A C word called with a value whose kind is not known (an item of a list) checks one kind;
   a def-lang word checks every kind it was made for. So `length of` stays C.
 - `json text of` letter by letter took 2.6 times as many on the `json` benchmark of
