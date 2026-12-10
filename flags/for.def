@@ -4,21 +4,5 @@
 // written as that value in the phrase and the body. Several names take several words from each item: `[for X Y in [a b, c d]]`.
 flag for
     words for A0 in A1
-    hook define
-        char *names = copy(self->args[0], strlen(self->args[0])), *list = copy(self->args[1], strlen(self->args[1]));
-        size_t length = strlen(list);
-        if (length < 3 || list[0] != '[' || list[length - 1] != ']') fail(self->line, "write `for NAME in [a, b]`");
-        list[length - 1] = 0;
-        char *name[8], *rest;
-        int count = 0;
-        for (char *one = strtok_r(names, " ", &rest); one && count < 8; one = strtok_r(NULL, " ", &rest)) name[count++] = one;
-        char *items;
-        for (char *item = strtok_r(list + 1, ",", &items); item; item = strtok_r(NULL, ",", &items)) {
-            Line *made = self->line;
-            char *values, *value = strtok_r(item, " ", &values);
-            for (int n = 0; n < count; n++, value = strtok_r(NULL, " ", &values)) {
-                if (!value) fail(self->line, "each item needs one word for each name");
-                made = hook_substitute(made, 0, name[n], value);
-            }
-            push(&self->replace, made);
-        }
+    hook define WORD
+        WORD["one for each"] is "A0 in A1"

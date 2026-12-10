@@ -6,17 +6,5 @@
 // and before the program in a library.
 statement shared
     words shared A0
-    hook line
-        Tokens said = tokens_of(self->line, self->line->text);
-        if (said.length < 4 || strcmp(said.at[2].text, "is")) { self->declined = true; return; } /* `shared is 3` sets a name */
-        for (size_t i = 0; i < self->program->globals.length; i++) {
-            Global *global = self->program->globals.at[i];
-            if (global->home == self->line->source && !strcmp(global->name, said.at[1].text)) fail(self->line, "`%s` is shared already", global->name);
-        }
-        Global *global = take(sizeof *global);
-        *global = (Global){said.at[1].text, self->line->source, 0, self->program->globals.length, false};
-        push(&self->program->globals, global);
-        Line *first = take(sizeof *first);
-        *first = *self->line;
-        first->text = self->line->text + strlen("shared ");
-        push(&self->program->main, first);
+    hook line LINE
+        LINE["shares"] is true

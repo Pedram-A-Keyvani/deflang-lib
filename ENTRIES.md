@@ -3,7 +3,7 @@
 The words a library is written with. The kernel reads only `use` and the four words that
 declare an entry: `language`, `modifier`, `statement` and `flag`. Every other word of a line,
 like `def`, `machine`, `naming` or `cshared`, is declared in a library: one folder for each kind
-of entry (`languages/`, `modifiers/`, `statements/`, `flags/`), one file for each, and what it does is the C of its hooks. A library, or a program, can declare its own, or leave one out.
+of entry (`languages/`, `modifiers/`, `statements/`, `flags/`), one file for each, and what it does is said by its hooks: def-lang that sets facts the kernel acts on, or C. A library, or a program, can declare its own, or leave one out.
 
 A file must `use` the folder that declares a word (`languages`, `modifiers`, `statements` or `flags`, or `lib/languages` and so on from outside this package), or declare its own entries, before it writes that word.
 
@@ -42,8 +42,12 @@ A0, A1, ... what `words` took:
             WORD["level"] is A0
 
 Its facts: `level` (a number), `naming`, `blocks`, `leftward` (true or false), `does` (def, c,
-set, choose, each, repeat or while), `reads` (nothing, words or versions) and `literal` (`add
-"A0" to WORD["literal"]` adds words). Lines that only set a fact to a number, a text, true or
+set, choose, each, repeat or while), `reads` (nothing, words or versions: a body of `given`
+lines, which the kernel reads), `literal` (`add "A0" to WORD["literal"]` adds words) and `one for
+each` (`"NAMES in [a b, c d]"`: the line once for each item, as `[for ...]` does).
+`hook line LINE` is a statement's, with these facts of its line: `shared c` (true: the lines below
+are C the library's words share) and `shares` (true: `NAME is VALUE` after it makes a name the
+words share). A0, A1, ... are written in where they stand, in a text too. Lines that only set a fact to a number, a text, true or
 false the kernel does itself, so the words this library is written with are declared so. Any
 other def-lang runs while compiling, and its file needs `use kernel`: it may read `self`, like
 `WORD["level"] is self["last word"]["level"]`.
