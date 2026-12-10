@@ -1,58 +1,94 @@
 use languages
 use statements
 use forms
+use comparison
 use console
 use tables
 use formats
 use joined
 use kinds
 use lists
+use logic
 use math
 use text
 
 // How `self` travels between the compiler and the lines that run while compiling.
 // A record is a line: how deep, the name, the kind of value, and the value.
 
-cshared
-    static size_t dl_unescaped(char *s) {
-        size_t n = 0;
-        for (size_t i = 0; s[i]; i++)
-            s[n++] = s[i] != '\\' ? s[i] : s[++i] == 't' ? '\t' : s[i] == 'n' ? '\n' : s[i];
-        s[n] = 0;
-        return n;
-    }
-
-// `self` as the compiler has it.
-machine the language as it is
-    given nothing, gives table
-        dl_table all = dl_table_new();
-        dl_value inside[64];
+// The records the compiler gave, as one text: "" when it gave none.
+machine the records of the compiler
+    given nothing, gives text
         const char *path = getenv("DEFLANG_STATE");
         FILE *from = path ? fopen(path, "rb") : NULL;
-        char *line = NULL;
+        char *data = NULL;
         size_t room = 0;
-        while (from && getline(&line, &room, from) > 0) {
-            line[strcspn(line, "\n")] = 0;
-            char *name = strchr(line, '\t'), *kind = name ? strchr(name + 1, '\t') : NULL, *value = kind ? strchr(kind + 1, '\t') : NULL;
-            if (!value) continue;
-            *name++ = 0, *kind++ = 0, *value++ = 0;
-            int depth = atoi(line);
-            if (depth < 0 || depth > 63) continue;
-            size_t named = dl_unescaped(name), length = dl_unescaped(value);
-            dl_value v = *kind == 't' ? dl_of_table(dl_table_new()) : *kind == 'l' ? dl_of_list(dl_list_new())
-                       : *kind == 'i' ? dl_int(atoll(value)) : *kind == 'f' ? dl_float(atof(value)) : *kind == 'b' ? dl_bool(*value == '1')
-                       : *kind == 's' ? dl_of_text(dl_text_new(value, length)) : dl_nothing();
-            inside[depth] = v;
-            if (depth && inside[depth - 1].tag == DL_LIST) dl_list_add(inside[depth - 1].as.list, v);
-            else {
-                dl_text key = dl_text_new(name, named);
-                dl_table_set(depth ? inside[depth - 1].as.table : all, key, v);
-                dl_drop(dl_of_text(key));
-            }
-        }
+        ssize_t length = from ? getdelim(&data, &room, 0, from) : -1;
         if (from) fclose(from);
-        free(line);
+        dl_text all = dl_text_new(data ? data : "", length > 0 ? (size_t)length : 0);
+        free(data);
         return all;
+
+// VALUE as a record has it: \\, \t and \n are a backslash, a tab and a line break again.
+def VALUE from a record
+    slash is letter with code 92
+    done is VALUE
+    VALUE contains slash ?
+        letters is []
+        after is false
+        for each c in letters of VALUE
+            plain is not after
+            after is both plain and c = slash
+            both plain and (not after) ?
+                add c to letters
+            not plain ?
+                add ((letter with code 9) if c = "t" otherwise ((letter with code 10) if c = "n" otherwise c)) to letters
+        done is letters joined with ""
+    done
+
+// The value of the record at place AT of RECORDS, with what is inside it.
+def the record AT of RECORDS
+    record is RECORDS # AT
+    kind is record # 3
+    written is record # 4
+    value is a new table at ""
+    kind = "t" ?
+        value is (a new table) filled from record AT of RECORDS
+    kind = "l" ?
+        value is [] filled from record AT of RECORDS
+    either kind = "i" or kind = "f" ?
+        value is written as a number
+    kind = "b" ?
+        value is written = "1"
+    kind = "s" ?
+        value is written from a record
+    value
+
+// INSIDE, a table or a list, with the records just inside the one at place AT of RECORDS.
+// At place 0 there is none: those at depth 0 go in.
+def INSIDE filled from record AT of RECORDS
+    all is INSIDE
+    depth is (((RECORDS # AT) # 1) as a number) if AT > 0 otherwise (0 - 1)
+    next is AT + 1
+    repeat while ((((RECORDS # next) # 1) as a number) > depth) if next <= count of RECORDS otherwise false
+        record is RECORDS # next
+        ((record # 1) as a number) = depth + 1 ?
+            all is a list ?
+                add (the record next of RECORDS) to all
+            all is a table ?
+                put (the record next of RECORDS) in all at ((record # 2) from a record)
+        next is next + 1
+    all
+
+// `self` as the compiler has it.
+def the language as it is
+    found is []
+    for each line in (the records of the compiler) split by (letter with code 10)
+        fields is line split by (letter with code 9)
+        count of fields = 3 ?
+            add "" to fields
+        count of fields = 4 ?
+            add fields to found
+    (a new table) filled from record 0 of found
 
 // VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
 def VALUE for a record
