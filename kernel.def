@@ -4,40 +4,22 @@ use forms
 use console
 use tables
 use formats
+use joined
+use kinds
+use lists
+use math
+use text
 
 // How `self` travels between the compiler and the lines that run while compiling.
 // A record is a line: how deep, the name, the kind of value, and the value.
 
 cshared
-    static void dl_escaped(FILE *to, const char *at, size_t length) {
-        for (size_t i = 0; i < length; i++)
-            if (at[i] == '\\') fputs("\\\\", to);
-            else if (at[i] == '\t') fputs("\\t", to);
-            else if (at[i] == '\n') fputs("\\n", to);
-            else fputc(at[i], to);
-    }
     static size_t dl_unescaped(char *s) {
         size_t n = 0;
         for (size_t i = 0; s[i]; i++)
             s[n++] = s[i] != '\\' ? s[i] : s[++i] == 't' ? '\t' : s[i] == 'n' ? '\n' : s[i];
         s[n] = 0;
         return n;
-    }
-    static void dl_record(FILE *to, int depth, const char *name, size_t length, dl_value v) {
-        fprintf(to, "%d\t", depth);
-        dl_escaped(to, name, length);
-        if (v.tag == DL_TABLE) {
-            fputs("\tt\t\n", to);
-            for (size_t i = 0; i < v.as.table->length; i++)
-                dl_record(to, depth + 1, v.as.table->keys[i]->at, v.as.table->keys[i]->length, v.as.table->values[i]);
-        } else if (v.tag == DL_LIST) {
-            fputs("\tl\t\n", to);
-            for (size_t i = 0; i < v.as.list->length; i++) dl_record(to, depth + 1, "", 0, dl_list_at(v.as.list, i));
-        } else if (v.tag == DL_INT) fprintf(to, "\ti\t%lld\n", (long long)v.as.i);
-        else if (v.tag == DL_FLOAT) fprintf(to, "\tf\t%.17g\n", v.as.f);
-        else if (v.tag == DL_BOOL) fprintf(to, "\tb\t%d\n", v.as.i != 0);
-        else if (v.tag == DL_TEXT) { fputs("\ts\t", to); dl_escaped(to, v.as.text->at, v.as.text->length); fputc('\n', to); }
-        else fputs("\tn\t\n", to);
     }
 
 // `self` as the compiler has it.
@@ -72,11 +54,46 @@ machine the language as it is
         free(line);
         return all;
 
-// Gives `self` back to the compiler, which takes what changed.
-machine tell the compiler STATE
-    given table
+// VALUE as a record writes it: a backslash, a tab and a line break as \\, \t and \n.
+def VALUE for a record
+    slash is letter with code 92
+    shown is ("" VALUE) with slash replaced by (slash "" slash)
+    shown is shown with (letter with code 9) replaced by (slash "t")
+    shown with (letter with code 10) replaced by (slash "n")
+
+// Adds to LINES the record of VALUE, named NAME, DEPTH deep, then those of what is inside it.
+def keep the record of VALUE named NAME at DEPTH in LINES
+    kind is "n"
+    written is ""
+    VALUE is true or false ?
+        kind is "b"
+        written is 1 if VALUE otherwise 0
+    VALUE is a number ?
+        kind is "i" if VALUE is a whole number otherwise "f"
+        written is VALUE
+    VALUE is a text ?
+        kind is "s"
+        written is VALUE for a record
+    VALUE is a table ?
+        kind is "t"
+    VALUE is a list ?
+        kind is "l"
+    add (([DEPTH, NAME for a record, kind, written] joined with (letter with code 9)) "" (letter with code 10)) to LINES
+    VALUE is a table ?
+        for each name in names of VALUE : keep the record of (VALUE at name) named name at (DEPTH + 1) in LINES
+    VALUE is a list ?
+        for each item in VALUE : keep the record of item named "" at (DEPTH + 1) in LINES
+
+machine write RECORDS for the compiler
+    given text
         const char *path = getenv("DEFLANG_TOLD");
         FILE *to = path ? fopen(path, "wb") : NULL;
         if (!to) dl_error(where, "only the compiler can be told");
-        for (size_t i = 0; i < STATE->length; i++) dl_record(to, 0, STATE->keys[i]->at, STATE->keys[i]->length, STATE->values[i]);
+        fwrite(RECORDS->at, 1, RECORDS->length, to);
         fclose(to);
+
+// Gives `self` back to the compiler, which takes what changed.
+def tell the compiler STATE
+    lines is []
+    for each name in names of STATE : keep the record of (STATE at name) named name at 0 in lines
+    write (lines joined with "") for the compiler
