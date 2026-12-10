@@ -69,7 +69,7 @@ machine LIST No. PLACE
         dl_value n = dl_number(PLACE, where);
         if (n.tag != DL_INT) dl_error(where, "an item is found by a whole number");
         if (n.as.i < 1 || (uint64_t)n.as.i > LIST->length) dl_error(where, "there is no item %lld: the list has %zu", (long long)n.as.i, LIST->length);
-        return dl_keep(dl_list_at(LIST, (size_t)n.as.i - 1));
+        return dl_list_get(LIST, (size_t)n.as.i - 1);
 
 
 // The average of the numbers in a list.
@@ -130,7 +130,11 @@ machine ITEMS joined with BETWEEN
         dl_text between = dl_shown(BETWEEN);
         dl_text *shown = dl_allocate(NULL, ITEMS->length ? ITEMS->length : 1, sizeof *shown);
         size_t length = 0;
-        for (size_t i = 0; i < ITEMS->length; i++) length += (shown[i] = dl_shown(dl_list_at(ITEMS, i)))->length + (i ? between->length : 0);
+        for (size_t i = 0; i < ITEMS->length; i++) {
+            dl_value item = dl_list_get(ITEMS, i);
+            length += (shown[i] = dl_shown(item))->length + (i ? between->length : 0);
+            dl_drop(item);
+        }
         char *data = dl_allocate(NULL, length ? length : 1, 1), *at = data;
         for (size_t i = 0; i < ITEMS->length; i++) {
             if (i) memcpy(at, between->at, between->length), at += between->length;
