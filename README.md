@@ -38,7 +38,7 @@ Measured, and kept in C (instructions counted with valgrind):
 | File | Gives |
 |---|---|
 | `languages/`, `modifiers/`, `statements/`, `flags/` | what a library is written with (see [ENTRIES.md](ENTRIES.md)) |
-| `forms` | set, choose, each, repeat, while |
+| `forms` | set, choose, each, repeat, while, rule (`ACTION when QUESTION`) |
 | `console` | say, give, wait |
 | `errors` | stopping with an error |
 | `joined` | joining |

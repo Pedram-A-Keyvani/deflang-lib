@@ -29,3 +29,8 @@ language kernel while
     hook define WORD
         WORD["does"] is "while"
         WORD["blocks"] is true
+
+// A rule: when a question is true, what it says is done and is what the word gives, and the word ends.
+language kernel rule
+    hook define WORD
+        WORD["does"] is "rule"

@@ -42,7 +42,7 @@ the names in capitals of `words` what they took:
             WORD["level"] is LEVEL
 
 Its facts: `level` (a number), `naming`, `blocks`, `leftward` (true or false), `does` (def, c,
-set, choose, each, repeat or while), `reads` (nothing, words or versions: a body of `given`
+set, choose, each, repeat, while or rule), `reads` (nothing, words or versions: a body of `given`
 lines, which the kernel reads), `literal` (`add "NAMES" to WORD["literal"]` adds words) and `one for
 each` (`"NAMES in [a b, c d]"`: the line once for each item, as `[for ...]` does).
 `hook line LINE` is a statement's, with these facts of its line: `shared c` (true: the lines below
