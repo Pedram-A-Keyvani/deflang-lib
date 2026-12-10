@@ -8,6 +8,6 @@
 //     1  say, if, both, text next to text    4  * /
 //     2  questions, lookups, rounding        5 to 8  billion down to hundred
 flag level
-    words level A0
+    words level LEVEL
     hook define WORD
-        WORD["level"] is A0
+        WORD["level"] is LEVEL

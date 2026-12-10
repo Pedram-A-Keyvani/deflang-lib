@@ -5,6 +5,6 @@
 // own name with `use total as OTHER from FILE`. The line runs where it is written in a program,
 // and before the program in a library.
 statement shared
-    words shared A0
+    words shared NAME
     hook line LINE
         LINE["shares"] is true
