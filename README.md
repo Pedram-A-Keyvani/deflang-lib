@@ -25,6 +25,8 @@ Measured, and kept in C (instructions counted with valgrind):
 - `letter … of` over `part of` took 32% more.
 - A C word called with a value whose kind is not known (an item of a list) checks one kind;
   a def-lang word checks every kind it was made for. So `length of` stays C.
+- `json text of` letter by letter took 2.6 times as many on the `json` benchmark of
+  deflang-sample: each letter became an item of a list, then a text again.
 - Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
   sum is a whole number: a loop took 7 times as many.
 
