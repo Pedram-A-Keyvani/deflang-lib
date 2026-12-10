@@ -16,7 +16,16 @@ word that builds a text from many pieces (`joined with`, `split by`, `with … r
 is C: in def-lang it took 13 seconds for 20,000 items, in C 0.04. Words that look at a
 text letter by letter or piece by piece (`trimmed`, `starts with`, `ends with`, the case
 words) are def-lang, and so are `as html`, `as json`, `remove`, `smallest of`, `average of`,
-`first of` and `last of`.
+`first of` and `last of`, `has`, `over`, `the environment … or else` and `tell the compiler`.
+
+Measured, and kept in C (instructions counted with valgrind):
+- `with … replaced by` as `(TEXT cut at OLD) joined with NEW` took 72% more: a list of
+  slices and a join cost more than one pass.
+- `letter … of` over `part of` took 32% more.
+- A C word called with a value whose kind is not known (an item of a list) checks one kind;
+  a def-lang word checks every kind it was made for. So `length of` stays C.
+- Without the `given int, int` versions of `+`, `-` and `*`, the compiler no longer knows a
+  sum is a whole number: a loop took 7 times as many.
 
 | File | Gives |
 |---|---|
