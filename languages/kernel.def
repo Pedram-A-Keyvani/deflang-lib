@@ -1,13 +1,13 @@
 // How an entry and its hooks are written: see ENTRIES.md.
 
-// Runs what follows the colon, or the lines below, once for each item, with the item in A0.
+// Runs what follows the colon, or the lines below, once for each item, with the item in the name it gives.
 language kernel each
     hook define WORD
         WORD["does"] is "each"
         WORD["naming"] is true
         WORD["blocks"] is true
 
-// A0 names a value. A list or table is kept as a copy of its own.
+// A name names a value. A list or table is kept as a copy of its own.
 language kernel set
     hook define WORD
         WORD["does"] is "set"

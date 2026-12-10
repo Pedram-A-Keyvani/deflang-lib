@@ -1,6 +1,6 @@
 // How an entry and its hooks are written: see ENTRIES.md.
 
-// A word whose body is lines of def-lang. A phrase that begins with an argument, like `A0 - A1`,
+// A word whose body is lines of def-lang. A phrase that begins with an argument, like `FIRST - SECOND`,
 // groups from the left: a - b - c is (a - b) - c.
 language def
     hook define WORD

@@ -1,6 +1,6 @@
 // How an entry and its hooks are written: see ENTRIES.md.
 
-// A0 is the name of a variable. The word gets the name as a text, and the name gets what the
+// The first argument is the name of a variable. The word gets the name as a text, and the name gets what the
 // word gives (`give weight`).
 modifier naming
     hook define WORD
