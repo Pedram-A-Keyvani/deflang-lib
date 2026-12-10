@@ -39,9 +39,8 @@ naming machine[level 1] give NAME
 // Example: port is the environment "PORT"
 machine[level 2] the environment NAME
     given text, gives value
-        char *key = malloc(NAME->length + 1);
-        memcpy(key, NAME->at, NAME->length);
-        key[NAME->length] = 0;
+        char *key = strndup(NAME->at, NAME->length);
+        if (!key) dl_error(NULL, "out of memory");
         const char *found = getenv(key);
         free(key);
         return found ? dl_of_text(dl_text_new(found, strlen(found))) : dl_nothing();

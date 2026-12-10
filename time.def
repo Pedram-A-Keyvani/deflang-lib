@@ -6,27 +6,25 @@ use flags
 
 cshared
     #include <time.h>
+    /* the time now where the program runs, written as FORMAT says */
+    static dl_text dl_now(const char *format) {
+        time_t now = time(NULL);
+        struct tm local;
+        localtime_r(&now, &local);
+        char shown[16];
+        return dl_text_new(shown, strftime(shown, sizeof shown, format, &local));
+    }
 
 // The current time, like 14:05.
 // Example: the time
 //          → "14:05", the time now (not checked)
 machine time
     given nothing, gives text
-        time_t now = time(NULL);
-        struct tm local;
-        localtime_r(&now, &local);
-        char shown[16];
-        strftime(shown, sizeof shown, "%H:%M", &local);
-        return dl_text_new(shown, strlen(shown));
+        return dl_now("%H:%M");
 
 // Today's date, like 2026-11-21.
 // Example: today
 //          → "2026-11-21", today's date (not checked)
 machine today
     given nothing, gives text
-        time_t now = time(NULL);
-        struct tm local;
-        localtime_r(&now, &local);
-        char shown[16];
-        strftime(shown, sizeof shown, "%Y-%m-%d", &local);
-        return dl_text_new(shown, strlen(shown));
+        return dl_now("%Y-%m-%d");

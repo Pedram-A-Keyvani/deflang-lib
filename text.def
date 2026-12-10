@@ -119,6 +119,15 @@ cshared
             if (((unsigned char)t->at[i] & 0xC0) != 0x80 && !place--) return i;
         return t->length;
     }
+    /* the code of the letter that starts at *s, which then moves past it */
+    static inline int64_t dl_code_at(const unsigned char **s, const unsigned char *end) {
+        unsigned c = *(*s)++;
+        if (c < 0x80) return c;
+        int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+        int64_t code = c & (more ? 0x3F >> more : 0xFF);
+        for (; more && *s < end; more--) code = code << 6 | (*(*s)++ & 63);
+        return code;
+    }
     static int64_t dl_whole(dl_value v, const dl_site *where) {
         dl_value n = dl_number(v, where);
         if (n.tag != DL_INT) dl_error(where, "a place in a text is a whole number");
@@ -176,9 +185,7 @@ machine code of LETTER
         dl_text one = dl_shown(LETTER);
         if (dl_letters(one) != 1) dl_error(where, "only one letter has a code");
         const unsigned char *s = (const unsigned char *)one->at;
-        int more = s[0] >= 0xF0 ? 3 : s[0] >= 0xE0 ? 2 : s[0] >= 0xC0 ? 1 : 0;
-        int64_t code = more == 3 ? s[0] & 7 : more == 2 ? s[0] & 15 : more == 1 ? s[0] & 31 : s[0];
-        for (int i = 1; i <= more && i < (int)one->length; i++) code = code << 6 | (s[i] & 63);
+        int64_t code = dl_code_at(&s, s + one->length);
         dl_drop(dl_of_text(one));
         return code;
 
@@ -190,10 +197,9 @@ machine letter with code CODE
         int64_t code = dl_whole(CODE, where);
         if (code < 1 || code > 0x10FFFF) dl_error(where, "no letter has the code %lld", (long long)code);
         char out[4];
-        size_t n = code < 0x80 ? (out[0] = (char)code, 1)
-                 : code < 0x800 ? (out[0] = (char)(0xC0 | code >> 6), out[1] = (char)(0x80 | (code & 63)), 2)
-                 : code < 0x10000 ? (out[0] = (char)(0xE0 | code >> 12), out[1] = (char)(0x80 | (code >> 6 & 63)), out[2] = (char)(0x80 | (code & 63)), 3)
-                 : (out[0] = (char)(0xF0 | code >> 18), out[1] = (char)(0x80 | (code >> 12 & 63)), out[2] = (char)(0x80 | (code >> 6 & 63)), out[3] = (char)(0x80 | (code & 63)), 4);
+        size_t n = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+        for (size_t i = n - 1; i > 0; i--, code >>= 6) out[i] = (char)(0x80 | (code & 63));
+        out[0] = (char)(n == 1 ? code : (0xF00 >> n & 0xFF) | code); /* 110..., 1110... or 11110... */
         return dl_text_new(out, n);
 
 // ---- the rest is def-lang
