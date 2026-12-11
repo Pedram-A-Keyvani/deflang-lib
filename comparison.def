@@ -51,11 +51,14 @@ machine[level 2] A = B
     given value, value, gives bool
         return dl_same(A, B);
 
+// True if VALUE is LOW, HIGH or anything in between.
 // Example: 3 is between 1 and 10
+//          → True
+// Example: 10 is between 1 and 10
 //          → True
 def[level 2] VALUE is between LOW and HIGH
 def VALUE between LOW and HIGH
-    both VALUE > LOW and VALUE < HIGH
+    both VALUE >= LOW and VALUE <= HIGH
 
 // True if the text WHOLE contains PART, or the list WHOLE has the item PART, or the table WHOLE has the name PART.
 // Example: "hello" contains "ell"
