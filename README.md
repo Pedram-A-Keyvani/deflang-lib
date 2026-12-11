@@ -50,8 +50,9 @@ Measured, and kept in C (instructions counted with valgrind):
 | `kinds`, `formats`, `number-words` | what kind a value is; html and json; numbers in words |
 | `kernel` | what the kernel's tables are exchanged through: `use lib/kernel`, `use lib/kernel as NAME` |
 
-Which word splits a line first is said by its `[level N]` (see [flags/level.def](flags/level.def)), not by
-the order of loading. A file `use`s only what its own bodies and C need. Tests are in `deflang-c/tests`.
+How a word groups is said by what it is read as, from the loosest to the tightest: `[a line]`,
+`[a step]`, `[a question]`, `[a sum]`, `[a product]`, and last a phrase, which is any word that
+says none of these (see [flags/](flags/)). The order of loading does not matter. A file `use`s only what its own bodies and C need. Tests are in `deflang-c/tests`.
 
 The previous library, with its words written in Python, is at the git tag `python-library`, in
 `old/`. Not yet ported from it: files, web, server, templates and `every … seconds`.

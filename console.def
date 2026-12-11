@@ -9,13 +9,13 @@ use numbers
 
 // Prints a value.
 // Example: say "Hello world!"
-machine[level 1] say VALUE
+machine[a step] say VALUE
     given value
         dl_print(VALUE);
 
 // Asks for a value and gives it the name NAME.
 // Example: give weight
-naming machine[level 1] give NAME
+naming machine[a step] give NAME
     given text, gives int or float or text
         printf("   %.*s? ", (int)NAME->length, NAME->at);
         if (fflush(stdout)) exit(1);
@@ -37,7 +37,7 @@ naming machine[level 1] give NAME
 
 // What the environment variable NAME holds, or nothing when it is not set.
 // Example: port is the environment "PORT"
-machine[level 2] the environment NAME
+machine[a question] the environment NAME
     given text, gives value
         char *key = strndup(NAME->at, NAME->length);
         if (!key) dl_error(NULL, "out of memory");
@@ -47,14 +47,14 @@ machine[level 2] the environment NAME
 
 // What the environment variable NAME holds, or ELSE when it is not set.
 // Example: port is the environment "PORT" or else "8000"
-def[level 2] the environment NAME or else ELSE
+def[a question] the environment NAME or else ELSE
     found is the environment NAME
     ELSE when found is nothing
     found
 
 // Waits until the person has pressed enter COUNT times.
 // Example: wait 2 times
-machine[level 1] wait COUNT times
+machine[a step] wait COUNT times
 machine wait COUNT
     given value
         dl_value n = dl_number(COUNT, where);

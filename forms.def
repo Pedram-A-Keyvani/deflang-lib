@@ -4,21 +4,21 @@ use flags
 // What the compiler does itself, because only part of the line may run, or a name is set.
 
 // Runs what follows the colon, or the lines below, once for each item of ITEMS, with the item in ITEM.
-kernel each[level 0] for each ITEM in ITEMS : BODY
+kernel each[a line] for each ITEM in ITEMS : BODY
 
 // NAME names the value of VALUE. A list or table is kept as a copy of its own.
-kernel set[level 0] NAME is VALUE
+kernel set[a line] NAME is VALUE
 
 // VALUE when QUESTION is true, otherwise OTHER. Only the part that is chosen runs.
-kernel choose[level 1] VALUE if QUESTION otherwise OTHER
+kernel choose[a step] VALUE if QUESTION otherwise OTHER
 
 // Runs what follows the colon, or the lines below, COUNT times.
-kernel repeat[level 1] repeat COUNT times : BODY
+kernel repeat[a step] repeat COUNT times : BODY
 
 // Runs what follows the colon, or the lines below, as long as QUESTION is true.
-kernel while[level 1] repeat while QUESTION : BODY
+kernel while[a step] repeat while QUESTION : BODY
 
 // A rule of a word, a line of its own: when QUESTION is true, ACTION runs and its value is what the
 // word gives, and the word ends there. Only one rule acts: the lines after it are not run.
 // Example: "too long" when count of letters > 8000
-kernel rule[level 0] ACTION when QUESTION
+kernel rule[a line] ACTION when QUESTION

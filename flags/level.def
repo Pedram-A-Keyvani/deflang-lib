@@ -1,12 +1,9 @@
 // How an entry and its hooks are written: see ENTRIES.md.
 
-// `[level 3]` after a language: when the word is read. A line is split by the word of the lowest
-// level first, and a word that says no level is split after all of them. Any number will do,
-// `2.5` too. On one level the line reads from the left, and a phrase that starts with a word
-// takes all that follows it. The libraries use:
-//     0  is, for each           3  + -
-//     1  say, if, both, text next to text    4  * /
-//     2  questions, lookups, rounding        5 to 8  billion down to hundred
+// `[level 4.5]` after a language: a place among the named ones, for a library that needs one
+// more. A line, a step, a question, a sum and a product are the levels 0 to 4; a phrase comes after
+// every number. A lower level is read first, and number-words puts billion (5) down to hundred (8)
+// between a product and a phrase, so `two thousand three hundred` is `two thousand (three hundred)`.
 flag level
     words level LEVEL
     hook define WORD
