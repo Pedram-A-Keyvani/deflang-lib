@@ -1,6 +1,6 @@
 # Proposal: an extendable language that compiles to fast code
 
-Updated 2026-12-07. Steps 1 to 4 of the order of work are done; 5 and 6 are not implemented. The
+Updated 2026-12-12. Steps 1 to 4 of the order of work are done; 5 and 6 are not implemented. The
 measurements in the table below were made on scratch copies before step 1.
 
 ## The idea
@@ -20,8 +20,8 @@ including a whole new section. The app then uses plain values: nothing of `self`
 it, so a running app can't change the language.
 
 ```
-def beside (DEFINITION as written)
-    DEFINITION["level"] is self["last word"]["level"]
+def alongside (DEFINITION as written)
+    DEFINITION["naming"] is self["last word"]["naming"]
 ```
 
 An invented section, which the kernel knows nothing about:
@@ -138,7 +138,7 @@ Added 2026-12-08. Not implemented.
 
 | | `shapes.def` | `main.def` |
 |---|---|---|
-| What `math` brings (words, levels, kernel changes) | yes | no |
+| What `math` brings (words, kernel changes) | yes | no |
 | What `shapes` defines or changes itself | yes | yes |
 
 - A library's lines are read with the library's own words, whatever its user loads.
@@ -147,10 +147,14 @@ Added 2026-12-08. Not implemented.
 - A missing word says what to write: `` `*` is in math: write `use math` ``.
 - Two used files setting one kernel key differently is an error naming both.
 
-## Named levels
+## Grouping: from named levels to kinds
 
-**Replaced** by numbered levels, `[level N]`: `levels.def`, the `level` statement and `beside`,
-`looser` and `tighter` are gone. See the compiler's README. The rest of this section is history.
+**Replaced** twice. First by numbered levels, `[level N]`, later named `[a line]` to `[a product]`;
+then, in deflang-lib v0.5.0, by no levels at all: the compiler reads a line every way its words
+could group it and keeps the one way where each word gets what it takes, in the shape its words
+have (see the compiler's README, "How a line is grouped"). A word says only, where the kinds
+cannot tell, what it goes inside: `COUNT hundred [inside thousand million billion]`. The generated
+C stayed the same. The rest of this section is history.
 
 Precedence comes from load order today, which forces each library file to `use` the one before
 it. Instead, a word says what level it is on:
@@ -215,7 +219,7 @@ compiling and costs the app nothing. What changes while the app runs belongs in 
 
 ## Speed
 
-Reach, levels and the kernel's name are settled while compiling, so the app should not change;
+Reach, grouping and the kernel's name are settled while compiling, so the app should not change;
 check that the generated C stays the same. Measure `shared` against a local variable once it
 exists.
 
@@ -235,7 +239,7 @@ Stop after each step to judge it.
    names are still shared by every file.
 3. Kernel changes reach one step. The riskiest of these. **Done:** keys in `self`, changes to
    words, and the entry words (`def`, `machine`, `beside`, ...), which now need `use languages` and
-   its neighbors. Level names are still shared.
+   its neighbors. Level names are still shared (levels were later removed: see Grouping).
 4. `use kernel`. **Done:** `kernel.def` replaces `compiler.def`.
 5. `shared`. **Done.** Another file takes a shared name only with `use NAME from FILE` or
    `use NAME as OTHER from FILE`. Measured against an ordinary variable: no difference for a loop over a
