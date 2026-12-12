@@ -1,9 +1,0 @@
-// How an entry and its hooks are written: see ENTRIES.md.
-
-// `[a product]` after a language: the word is read as a product: `*` and `/`.
-// From the loosest to the tightest, a line is read as a line, a step, a question, a sum, a product, and last a phrase:
-// a word that says none of these. So `say count of names + 1 > 2` is `say (((count of names) + 1) > 2)`.
-flag product
-    words a product
-    hook define WORD
-        WORD["level"] is 4

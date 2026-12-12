@@ -80,23 +80,23 @@ def ninety UNITS
     90 + UNITS
 
 // one hundred and five
-def[level 8] COUNT hundred
+def[inside thousand million billion] COUNT hundred
     COUNT * 100
-def[level 8] COUNT hundred and REST
+def[inside thousand million billion] COUNT hundred and REST
 def COUNT hundred REST
     COUNT * 100 + REST
 
 // two thousand twenty six
-def[level 7] COUNT thousand
+def[inside million billion] COUNT thousand
     COUNT * 1000
-def[level 7] COUNT thousand and REST
+def[inside million billion] COUNT thousand and REST
 def COUNT thousand REST
     COUNT * 1000 + REST
-def[level 6] COUNT million
+def[inside billion] COUNT million
     COUNT * 1000000
-def[level 6] COUNT million REST
+def[inside billion] COUNT million REST
     COUNT * 1000000 + REST
-def[level 5] COUNT billion
+def COUNT billion
     COUNT * 1000000000
-def[level 5] COUNT billion REST
+def COUNT billion REST
     COUNT * 1000000000 + REST

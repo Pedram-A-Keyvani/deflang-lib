@@ -5,29 +5,29 @@ use forms
 
 // Tables hold values under names, in the order the names were put in.
 
-machine[a question] a new table
+machine a new table
     given nothing, gives table
         return dl_table_new();
 
 // Puts VALUE in the table TABLE under the name KEY.
-machine[a question] put VALUE in TABLE at KEY
+machine put VALUE in TABLE at KEY
     given value, table, value
         dl_text name = dl_shown(KEY);
         dl_table_set(TABLE, name, dl_kept(dl_keep(VALUE)));
         dl_drop(dl_of_text(name));
 
 // What is under the name KEY, or nothing.
-machine[a question] TABLE at KEY
+machine TABLE at KEY
     given table, value, gives value
         dl_text name = dl_shown(KEY);
         const dl_value *found = dl_table_find(TABLE, name);
         dl_drop(dl_of_text(name));
         return found ? dl_keep(*found) : dl_nothing();
 
-def[a question] TABLE has KEY
+def TABLE has KEY
     TABLE contains KEY
 
-machine[a question] names of TABLE
+machine names of TABLE
     given table, gives list
         dl_list names = dl_list_new();
         for (size_t i = 0; i < TABLE->length; i++)
@@ -37,7 +37,7 @@ machine[a question] names of TABLE
 // The table TABLE, with the values of the table DEFAULTS where TABLE has none.
 // Example: mine over defaults
 //          → {"port": 9000, "watch": 0}, when mine has port 9000, and defaults has port 8000 and watch 0
-def[a question] TABLE over DEFAULTS
+def TABLE over DEFAULTS
     all is a new table
     for each name in names of DEFAULTS : put (DEFAULTS at name) in all at name
     for each name in names of TABLE : put (TABLE at name) in all at name

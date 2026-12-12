@@ -8,6 +8,6 @@ use lists
 // x is empty  /  is x empty?
 // Example: [] is empty
 //          → True
-def[a question] VALUE is empty
+def VALUE is empty
 def VALUE empty
     count of VALUE = 0

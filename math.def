@@ -5,7 +5,7 @@ use numbers
 
 // Example: 22.857 rounded to 1 place
 //          → 22.9
-machine[a question] NUMBER rounded to PLACES places
+machine NUMBER rounded to PLACES places
 machine NUMBER rounded to PLACES place
     given value, value, gives int or float
         double f = dl_real(NUMBER, where);
@@ -15,14 +15,14 @@ machine NUMBER rounded to PLACES place
         snprintf(written, sizeof written, "%.*f", (int)places.as.i, f);
         return dl_tidy(strtod(written, NULL), where);
 
-machine[a question] NUMBER rounded
+machine NUMBER rounded
     given int, gives int
         return NUMBER;
     given value, gives int or float
         return dl_tidy(rint(dl_real(NUMBER, where)), where);
 
 // The whole numbers from FIRST to LAST, counting down if LAST is smaller.
-machine[a question] numbers from FIRST to LAST
+machine numbers from FIRST to LAST
     given int, int, gives range
         return dl_range(FIRST, LAST);
     given value, value, gives range
@@ -52,7 +52,7 @@ cshared
 // Whole numbers stay exact; a result too big for 64 bits stops with an error.
 // `answers SIGN`: for whole numbers it is C's SIGN, so where the compiler knows the result fits
 // (a count that goes up by one), it writes C's SIGN with no check.
-machine[a sum, for SIGN CHECK in [+ add, - sub]] A SIGN B
+machine[for SIGN CHECK in [+ add, - sub]] A SIGN B
     answers SIGN
     given int, int, gives int
         int64_t r;
@@ -61,7 +61,7 @@ machine[a sum, for SIGN CHECK in [+ add, - sub]] A SIGN B
     given value, value, gives int or float
         return dl_arithmetic('SIGN', A, B, where);
 
-machine[a product] A * B
+machine A * B
     given int, int, gives int
         int64_t r;
         if (dl_overflows(mul, A, B, r)) dl_error(where, "the result does not fit in 64 bits");
@@ -69,7 +69,7 @@ machine[a product] A * B
     given value, value, gives int or float
         return dl_arithmetic('*', A, B, where);
 
-machine[a product] A / B
+machine A / B
     given value, value, gives int or float
         return dl_arithmetic('/', A, B, where);
 
@@ -85,6 +85,6 @@ def PERCENT percent of WHOLE
 // A text that holds a number, as the number. A text that does not is an error.
 // Example: "8000" as a number
 //          → 8000
-machine[a question] VALUE as a number
+machine VALUE as a number
     given value, gives int or float
         return dl_number(VALUE, where);

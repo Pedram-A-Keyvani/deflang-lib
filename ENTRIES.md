@@ -19,7 +19,7 @@ An entry has these lines under it:
   hook line            a statement: runs when its line is read.
 
 The C is the body of `void hook(Hook *self)`, written against src/deflang.h:
-  self->word      the word being made (level, takes, naming, blocks, leftward, does, reads,
+  self->word      the word being made (takes, naming, blocks, inside, does, reads,
                   versions), self->before the word made before it
   self->phrase    the phrase as written; a hook may change it
   self->line      the header, or the statement's line, with the lines below it
@@ -34,20 +34,20 @@ the names in capitals of `words` what they took:
         hook define WORD
             WORD["does"] is "def"
             WORD["reads"] is "words"
-            WORD["leftward"] is true
 
-    flag level
-        words level LEVEL
+    flag inside
+        words inside NAMES
         hook define WORD
-            WORD["level"] is LEVEL
+            add "NAMES" to WORD["inside"]
 
-Its facts: `level` (a number), `naming`, `blocks`, `leftward` (true or false), `does` (def, c,
+Its facts: `naming`, `blocks` (true or false), `does` (def, c,
 set, choose, each, repeat, while or rule), `reads` (nothing, words or versions: a body of `given`
-lines, which the kernel reads), `literal` (`add "NAMES" to WORD["literal"]` adds words) and `one for
+lines, which the kernel reads), `literal` (`add "NAMES" to WORD["literal"]` adds words), `inside`
+(words whose phrases this one goes inside, added the same way) and `one for
 each` (`"NAMES in [a b, c d]"`: the line once for each item, as `[for ...]` does).
 `hook line LINE` is a statement's, with these facts of its line: `shared c` (true: the lines below
 are C the library's words share) and `shares` (true: `NAME is VALUE` after it makes a name the
 words share). What the names of `words` took is written in where they stand, in a text too. Lines that only set a fact to a number, a text, true or
 false the kernel does itself, so the words this library is written with are declared so. Any
 other def-lang runs while compiling, and its file needs `use kernel`: it may read `self`, like
-`WORD["level"] is self["last word"]["level"]`.
+`WORD["naming"] is self["last word"]["naming"]`.

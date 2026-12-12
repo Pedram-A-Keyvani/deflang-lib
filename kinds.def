@@ -5,49 +5,49 @@ use flags
 
 // Example: 8000 is a whole number
 //          → True
-machine[a question] VALUE is a whole number
+machine VALUE is a whole number
     answers int
     given value, gives bool
         return VALUE.tag == DL_INT;
 
 // Example: 0.5 is a number
 //          → True
-machine[a question] VALUE is a number
+machine VALUE is a number
     answers int or float
     given value, gives bool
         return VALUE.tag == DL_INT || VALUE.tag == DL_FLOAT;
 
 // Example: 1 > 2 is true or false
 //          → True
-machine[a question] VALUE is true or false
+machine VALUE is true or false
     answers bool
     given value, gives bool
         return VALUE.tag == DL_BOOL;
 
 // Example: "hi" is a text
 //          → True
-machine[a question] VALUE is a text
+machine VALUE is a text
     answers text
     given value, gives bool
         return VALUE.tag == DL_TEXT;
 
 // Example: [1] is a list
 //          → True
-machine[a question] VALUE is a list
+machine VALUE is a list
     answers list
     given value, gives bool
         return VALUE.tag == DL_LIST || VALUE.tag == DL_RANGE;
 
 // Example: a new table is a table
 //          → True
-machine[a question] VALUE is a table
+machine VALUE is a table
     answers table
     given value, gives bool
         return VALUE.tag == DL_TABLE;
 
 // Example: a new table at "missing" is nothing
 //          → True
-machine[a question] VALUE is nothing
+machine VALUE is nothing
     answers nothing
     given value, gives bool
         return VALUE.tag == DL_NOTHING;

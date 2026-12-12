@@ -22,14 +22,14 @@ cshared
 
 // Example: "x = " 2 " here"
 //          → "x = 2 here"
-machine[a step] LEFT "MIDDLE" RIGHT
+machine LEFT "MIDDLE" RIGHT
     given value, text, value, gives text
         return dl_joined(3, (dl_value[]){LEFT, dl_of_text(MIDDLE), RIGHT});
 
-machine[a step] "TEXT" VALUE
+machine "TEXT" VALUE
     given text, value, gives text
         return dl_joined(2, (dl_value[]){dl_of_text(TEXT), VALUE});
 
-machine[a step] VALUE "TEXT"
+machine VALUE "TEXT"
     given value, text, gives text
         return dl_joined(2, (dl_value[]){VALUE, dl_of_text(TEXT)});

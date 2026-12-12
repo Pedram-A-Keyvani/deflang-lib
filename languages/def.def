@@ -1,9 +1,7 @@
 // How an entry and its hooks are written: see ENTRIES.md.
 
-// A word whose body is lines of def-lang. A phrase that begins with an argument, like `FIRST - SECOND`,
-// groups from the left: a - b - c is (a - b) - c.
+// A word whose body is lines of def-lang.
 language def
     hook define WORD
         WORD["does"] is "def"
         WORD["reads"] is "words"
-        WORD["leftward"] is true
